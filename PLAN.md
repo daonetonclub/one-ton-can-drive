@@ -2,13 +2,15 @@
 
 This file is the source of truth for what we are building, and the living version of the spec. It wins over the original spec PDF and the mockup, which are kept unchanged for reference. Decisions and their reasons are in `DECISIONS.md`. Every change to the plan is logged with a date in "What changed" at the bottom.
 
-**Status:** Phases 1 to 3 done (7 November 2026). Phase 4: Find me, the faculty path and the hallway screen done (8 November 2026); the first-donation email and the "Give money" page are waiting on the school. Live: donation page https://daonetonclub.github.io/one-ton-can-drive/, leaderboard https://daonetonclub.github.io/one-ton-can-drive/leaderboard.html, hallway screen https://daonetonclub.github.io/one-ton-can-drive/leaderboard.html?tv=1. Next: Phase 5 (or the two waiting extras, if answers arrive first).
+**Status (27 November 2026):** Phases 1 to 4 done, apart from the two extras waiting on the school (first-donation email, "Give money" page). The site was redesigned to match the v36 mockup. Phase 5 in progress: the real roster (459 students, 40 advisories) and 84 faculty and staff (names only) are loaded, the QR sign is printed and scans; practice runs are next. Live: home https://daonetonclub.github.io/one-ton-can-drive/, donate (the QR address) .../donate.html, leaderboard .../leaderboard.html, How it works .../how.html, hallway screen .../leaderboard.html?tv=1.
 
 ## 1. The Google Sheet
 
 Private. Owned by the club Google account. Only club organizers can open it. The website never reads it directly; Apps Script does.
 
 ### Roster tab
+
+Now holds the real Upper School list: 459 students from the registrar's export (S001 to S459 in last-name order) and 84 faculty and staff by name only (F001 to F084, no email). Loaded with `importRoster` and `importFaculty` from `_import_registrar_2026-11-10` and `_import_faculty` tabs, which stay in the private Sheet. The fake test rows are in `_archive_test_*` tabs (never deleted).
 
 One row per person who can donate.
 
@@ -54,9 +56,10 @@ Settings changed without touching code.
 | Goal | 2,000 lb |
 | Milestones | 500, 1,000, 1,500, 2,000 |
 | Pounds per can | 1 (correct after the food bank weighs the first pickup) |
-| Full names | On since 8 November 2026 (decision 23), while only fake people are in the Sheet. **Must be off before the real roster goes in, unless written administrator approval is in hand.** |
+| Full names | On. Approved in person by the faculty advisor (decisions 24 and 27); written confirmation was requested but isn't required. |
 | First-donation email | Off until the technology office approves |
-| Bin locations | To be decided with facilities, December |
+| Bin locations | `bin_locations`: one bin per line in the cell (Ctrl+Enter / Cmd+Enter), detail after a dash, e.g. `Library entrance - by the front desk`. Shown on How it works. To be decided with facilities, December. |
+| Food bank | `food_bank`: TABLE NC (decision 26). Shown on How it works. |
 
 ### Contests tab
 
@@ -70,6 +73,7 @@ One row per contest. Adding a contest means adding a row; no code change. The ma
 | `scope` | What competes: `student`, `advisory` or `grade`. |
 | `filter` | Who is in it, e.g. `all` or `9,10`. |
 | `description` | One line shown under the contest name. |
+| `prize` | Optional. Shown in the Live contests box; blank shows "Prize: to be announced". |
 
 Every contest board is the same `standings(scope, startDate, endDate, filter)` call. Because every donation has a timestamp, a contest can even be added after the fact.
 
@@ -97,6 +101,10 @@ After the first donation the phone remembers grade, advisory and name (browser s
 | 20 to 50 | Confirm first: "20 cans, nice. Just checking, is that right?" with "Yes" and "Let me fix it". (Number matches what they typed.) |
 | 25 to 50 | Same confirm; the row is also silently flagged. |
 | Over 50 | Refused: "50 is the most you can log at once. Log 50 now and the rest as a second entry." |
+
+### Talking to the server
+
+Every request is a plain web address (GET, details in the query) through `ONE_TON.call` in `docs/config.js`. A POST body can be dropped when the browser is signed into Google, which showed up as "Unknown action" after a save. A garbled reply to a save shows "That didn't save" and the retry reuses the one-time code, so it can't make a second row. Style and script files are loaded with a `?v=` version number, bumped on every site change, so browsers never mix old and new files.
 
 ### Before and after the drive
 
@@ -133,6 +141,7 @@ Built after the main donation page and leaderboard, in this order. Each is optio
 3. **First-donation email.** Only if the technology office approves (see section 2).
 4. **Hallway screen** at `?tv=1` (decisions 21 and 22). The big number in pounds with the goal bar, then three short boards: all grades, the top 5 advisories and the top 5 students (ties included, at most 8 rows per list, then "+ N more tied at #5"). The date stamp reads "Standings as of Feb 14, day 27 of 45". Names follow the privacy switch. It never claims to update live, and doesn't refresh itself. Screenshot sent to the Learning Commons, expected weekly. Not linked anywhere; bookmark it.
 5. **"Give money" page.** Only once the school confirms how money is collected. Links to the school's official page; never shows or collects payment details.
+6. **How it works page** (`docs/how.html`, added 11 November 2026). The mockup's four steps (canned food only, decision 28), "where it goes" with the food bank, and "where the bins are" from Config. Linked from every page's header and the home page.
 
 Not in version one: the `?admin=1` organizer page (the Sheet does this job), a participation leaderboard section, a share card, a recent-donations ticker, a weekly email to advisors, organizer bulk entry, typed-in names.
 
@@ -173,25 +182,35 @@ In the order in section 4. Each extra was built, tested and checked by Ben befor
 - **"Give money" page: waiting** on how the school collects money.
 
 ### Phase 5: real data and rehearsal (by about December 12)
-- **Gate before anything else (decision 23):** written administrator approval for full names is in hand, or set Config full_names to FALSE.
-- **Steps:** move the fake test donations and fake roster rows into an archive tab (never deleted); the real roster goes into the Sheet only; print the QR code and scan it across a room; dry run with 5 to 10 real students; fix what breaks; teach one other member to fix a row in the Sheet.
-- **Tests:** search the GitHub code for any real student name or email and find none; a second dry run with no new problems.
+**In progress.**
+- **Done:** fake test data archived (`archiveTestData`); real roster imported (`importRoster`: 459 students, 40 advisories, the two advisors who share a last name shown with an initial, e.g. "Smith A." and "Smith B.", decision 25); faculty and staff imported by name only (`importFaculty`, 84, decision 27); QR code and printable sign (`docs/qr-sign.pdf`, made by `tools/make-qr.js`), printed and scanned from across a room; How it works page; the "Unknown action" fix, checked by Ben signed into Google in Chrome.
+- **Gate:** decision 23's written-approval gate was replaced by decision 24 (in-person approval from the faculty advisor).
+- **Tests:** 88 offline tests (`npm test`). The live tests that log donations now need `FAKE_ROSTER=1` and must not be run against the real roster; the read-only live checks stay. Repository scans for every real student name and email, and every faculty name, found none.
+- **Still to do:** practice run 1 with club members plus a few non-members (`PRACTICE-RUN.md`); fix what it finds; teach one other member to fix a row; practice run 2 with no new problems.
 
 ### Phase 6: freeze (mid December)
-- Fill in Config and Contests; print posters and bin signs; agree the screenshot routine with the Learning Commons. Bug fixes only after this, no new features.
+- Set Config `start_date` to 2027-01-19 (pre-launch and practice donations then stop counting by themselves), then archive those rows; check `end_date`; `first_email` only if approved; fill in bins and contests; print signs (one per bin) and posters; agree the screenshot routine with the Learning Commons; everyone knows their January job. Bug fixes only after this, no new features. See `CHECKLIST.md`.
 
 ## Still waiting on
 
-- Roster file from the registrar (being checked with the technology office and the Dean's office).
-- Technology office answer on the first-donation email and a da.org account.
-- Written approval for full names (ask Ms. Soletro who gives it).
-- How the school collects money (for the "Give money" page).
-- How often the Learning Commons can swap the hallway screenshot.
-- Bin locations (facilities, December) and the food bank partner (club vote, mid-November).
+- Technology office: OK for the first-donation email and allowing daonetonclub@gmail.com through the spam filter. The email would have to send in batches over several days (a regular Gmail account has a daily limit; check the current one when building).
+- Faculty advisor: how the school collects money (for the "Give money" page).
+- Learning Commons: the slideshow email isn't sent yet (need the name of whoever runs it).
+- Facilities: bin locations.
+- The club: contests and prizes, and who approves prizes.
 
 ## What changed
 
 Newest first. Every change to this plan gets a dated line here, saying what changed and why.
+
+- **27 November 2026.**
+  - Faculty and staff loaded by name only (decision 27); the "I teach here" button shows again. Food bank set to TABLE NC (decision 26).
+  - How it works says canned food only (decision 28), "the sign on every bin", and that contests count by the day cans are logged.
+  - Done screen wording: "It's already on the leaderboard" for one can, and "lbs" for advisory totals.
+- **14 November 2026, "Unknown action" fix.** Ben, signed into Google in Chrome, logged 2 cans: the row saved, but the page showed "Unknown action". Every request now goes as a GET address, and a garbled save reply means "try again" with the same one-time code.
+- **11 November 2026.** QR code and printable sign. How it works page with bins and the food bank (new Config row `food_bank`). The header link shortens to "How" on phones.
+- **10 November 2026, Phase 5 started.** Test data archived; real roster imported. Full names approved in person (decision 24, replacing the written-approval gate of decision 23). Advisory names get an initial only when two advisors share a last name (decision 25). The "I teach here" button hides while no staff are loaded. Live tests that log donations need `FAKE_ROSTER=1`. An example name in a code comment and test was a real student's (Ben's own); it was replaced with a fake one (it remains in older Git history).
+- **8 to 10 November 2026, redesign and contests box.** The site was restyled to match the v36 mockup (no logo, since it isn't approved). A new home page sits at the main address, and the donation screens moved to `donate.html` (the QR address). Style and script files got version numbers after a stale cached style file made a page show unstyled. The leaderboard gained the mockup's "Live contests" box with prizes and "Coming up & finished" chips (Contests tab `prize` column, contest statuses and winners); the total card says "lbs donated".
 
 - **8 November 2026, full names switched on (decision 23).** Ben chose to show full first and last names now. Only fake people are in the Sheet, so no real names are shown yet. Phase 5 starts with a gate: written administrator approval for full names, or the switch goes back off before real students are added. The spec requires administrator approval for names on a public page.
 
