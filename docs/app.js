@@ -261,7 +261,7 @@
     lastDone = { cans: r.cans, name: r.name, at: new Date() };
     var name = /\.$/.test(r.name) ? r.name : r.name + '.';
     $('done-summary').textContent = r.cans + (r.cans === 1 ? ' can' : ' cans') + ' counted for ' + name +
-      ' They are already on the leaderboard.';
+      (r.cans === 1 ? " It's" : ' They are') + ' already on the leaderboard.';
     var facts = [];
     if (r.before && r.after) {
       var board = me && !me.advisory ? ' on the faculty board' : '';
@@ -272,7 +272,7 @@
     if (r.passed > 0) facts.push('You passed ' + r.passed + (r.passed === 1 ? ' person.' : ' people.'));
     if (r.advisory) {
       var lb = Math.round(r.advisory.total * (r.poundsPerCan || 1));
-      facts.push(r.advisory.name + ' advisory is #' + r.advisory.rank + ' with ' + lb + ' lb. ' +
+      facts.push(r.advisory.name + ' advisory is #' + r.advisory.rank + ' with ' + lb + (lb === 1 ? ' lb. ' : ' lbs. ') +
         r.advisory.donors + ' of ' + r.advisory.size + ' have donated.');
     }
     var list = $('done-facts');

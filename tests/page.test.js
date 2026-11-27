@@ -216,7 +216,7 @@ test('done screen shows what the donation did', async () => {
   assert.match(text, /4 cans counted for Avery T\. They/);
   assert.match(text, /You moved from #4 to #2\./);
   assert.match(text, /You passed 2 people\./);
-  assert.match(text, /Maple advisory is #1 with 12 lb\. 2 of 2 have donated\./);
+  assert.match(text, /Maple advisory is #1 with 12 lbs\. 2 of 2 have donated\./);
   assert.match(await page.getAttribute('#report', 'href'), /^mailto:/);
   await context.close();
 });
@@ -414,5 +414,15 @@ test('a garbled reply to a save says "try again", and the retry reuses the same 
   await page.locator('#screen-done').waitFor();
   assert.equal(fake.state.saves.length, 2);
   assert.equal(fake.state.saves[0].request, fake.state.saves[1].request, 'same one-time code, so no second row');
+  await context.close();
+});
+
+test('done screen wording for a single can', async () => {
+  const { page, context } = await open();
+  await pickAvery(page);
+  await page.click('.cans-helper button >> text="1"');
+  await page.click('#submit');
+  await page.locator('#screen-done').waitFor();
+  assert.equal(await page.locator('#done-summary').textContent(), "1 can counted for Avery T. It's already on the leaderboard.");
   await context.close();
 });
