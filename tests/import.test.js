@@ -59,3 +59,22 @@ test('a file without the expected columns is refused', () => {
   assert.equal(r.rows.length, 0);
   assert.match(r.problems[0], /^Missing column/);
 });
+
+const { facultyFromNames } = require('../apps-script/Import.js');
+
+test('faculty: names only, F-IDs in last-name order, no email', () => {
+  const r = facultyFromNames([['Name'], ['Pat  Teach'], ['Ann Mary Able'], [''], ['Lee Staff']]);
+  assert.deepEqual(r.problems, []);
+  assert.deepEqual(r.rows, [
+    ['F001', 'Ann Mary Able', '', '', '', 'faculty', ''],
+    ['F002', 'Lee Staff', '', '', '', 'faculty', ''],
+    ['F003', 'Pat Teach', '', '', '', 'faculty', '']
+  ]);
+  assert.deepEqual(r.counts, { faculty: 3 });
+});
+
+test('faculty: one-word names and repeats are problems, by row number only', () => {
+  const r = facultyFromNames([['Name'], ['Prince'], ['Lee Staff'], ['lee staff']]);
+  assert.deepEqual(r.problems, ['Row 2: needs a first and last name', 'Row 4: same name as row 3']);
+  assert.match(facultyFromNames([['Teacher'], ['A B']]).problems[0], /^Missing column/);
+});

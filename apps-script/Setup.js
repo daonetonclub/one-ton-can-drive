@@ -197,6 +197,28 @@ function importRoster() {
     ' advisories. By grade: ' + JSON.stringify(result.counts.byGrade));
 }
 
+// Phase 5: adds faculty and staff (names only) under the students. Reads a
+// tab whose name starts with "_import_faculty". Refuses if any faculty are
+// already on the Roster or the file has problems. Logs counts only.
+function importFaculty() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var source = ss.getSheets().filter(function (sh) { return /^_import_faculty/.test(sh.getName()); })[0];
+  if (!source) throw new Error('Stopped: no tab named _import_faculty... Import the faculty file first.');
+  var roster = tab(TAB.roster);
+  var existing = bodyRows(roster).filter(function (row) { return row[0] !== ''; });
+  if (existing.some(function (row) { return String(row[5]).trim().toLowerCase() === 'faculty'; })) {
+    throw new Error('Stopped: the Roster already has faculty. Nothing was written.');
+  }
+  var result = facultyFromNames(source.getDataRange().getValues());
+  if (result.problems.length) {
+    result.problems.forEach(function (p) { console.log(p); });
+    throw new Error('Stopped: ' + result.problems.length + ' problems in the file (listed above). Nothing was written.');
+  }
+  roster.getRange(existing.length + 2, 1, result.rows.length, ROSTER_COLUMNS.length).setValues(result.rows);
+  CacheService.getScriptCache().remove(CACHE_KEY);
+  console.log('Added ' + result.counts.faculty + ' faculty and staff after ' + existing.length + ' students.');
+}
+
 function makeTab(ss, name, columns) {
   var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sheet.getLastRow() === 0) {

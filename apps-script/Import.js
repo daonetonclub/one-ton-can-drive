@@ -72,6 +72,28 @@ function rosterFromRegistrar(rows) {
            counts: { students: out.length, advisories: Object.keys(advisories).length, byGrade: byGrade } };
 }
 
+// Faculty and staff (decision 27): names only, one per row under a "Name"
+// header. IDs F001... in last-name order; no grade, advisory or email.
+function facultyFromNames(rows) {
+  var header = (rows[0] || []).map(function (h) { return String(h).trim().toLowerCase(); });
+  var col = header.indexOf('name');
+  if (col === -1) return { rows: [], problems: ['Missing column: name'], counts: null };
+  var problems = [];
+  var seen = {};
+  var names = [];
+  rows.slice(1).forEach(function (row, i) {
+    var name = String(row[col] == null ? '' : row[col]).trim().replace(/\s+/g, ' ');
+    if (!name) return;
+    if (name.split(' ').length < 2) problems.push('Row ' + (i + 2) + ': needs a first and last name');
+    else if (seen[name.toLowerCase()]) problems.push('Row ' + (i + 2) + ': same name as row ' + seen[name.toLowerCase()]);
+    else { seen[name.toLowerCase()] = i + 2; names.push(name); }
+  });
+  var last = function (n) { return n.split(' ').pop().toLowerCase(); };
+  names.sort(function (a, b) { return last(a).localeCompare(last(b)) || a.toLowerCase().localeCompare(b.toLowerCase()); });
+  return { rows: names.map(function (n, i) { return ['F' + String(i + 1).padStart(3, '0'), n, '', '', '', 'faculty', '']; }),
+           problems: problems, counts: { faculty: names.length } };
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { rosterFromRegistrar: rosterFromRegistrar };
+  module.exports = { rosterFromRegistrar: rosterFromRegistrar, facultyFromNames: facultyFromNames };
 }
