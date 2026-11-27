@@ -38,3 +38,4 @@ Written decisions win over the spec and mockup. `PLAN.md` (coming) is the source
 25. **Advisory names (10 November 2026):** the advisor's last name, plus a first initial only when two advisors share a last name (e.g. "Meyer A." and "Meyer M."), so those advisories don't merge.
 26. **Food bank partner (13 November 2026):** TABLE. Ben types its name into Config food_bank, exactly as it should appear on the How it works page.
 27. **Faculty and staff can log cans (27 November 2026):** approved in person by the faculty advisor. Faculty and staff are loaded by name only (no emails), since the first-donation email isn't approved.
+28. **Cans only (27 November 2026):** the drive collects canned food only, not other non-perishables. The How it works page says so; which cans are most wanted can be added closer to launch.

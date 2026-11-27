@@ -364,6 +364,10 @@ test('How it works: four steps, and "coming soon" until bins and the food bank a
   const { page, context } = await openHow();
   assert.deepEqual(await page.locator('.howto-step h4').allTextContents(),
     ['Bring cans to school', 'Scan the QR code', 'Log what you brought', 'Watch the ton fill up']);
+  const steps = await page.locator('.howto-step p').allTextContents();
+  assert.match(steps[0], /^Canned food only\./);
+  assert.doesNotMatch(steps.join(' '), /non-perishable/);
+  assert.match(steps[3], /every contest running on the day you log them\.$/);
   await page.waitForTimeout(300);
   assert.equal(await page.locator('.bin-tbd').textContent(), 'Bin locations are coming soon.');
   assert.match(await page.locator('#food-bank').textContent(), /we will post the name here once we do/);
