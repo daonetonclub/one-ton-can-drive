@@ -170,9 +170,9 @@
       box.appendChild(cols);
     } else {
       var empty = el('div', 'race-empty');
-      empty.appendChild(el('strong', '', 'No contests running right now.'));
+      empty.appendChild(el('strong', '', 'No contests announced yet.'));
       empty.appendChild(document.createElement('br'));
-      empty.appendChild(document.createTextNode('When one starts, it shows up here on its own, and every can donated during its dates counts toward it.'));
+      empty.appendChild(document.createTextNode('When they are, they show up here on their own, and every can you already donated counts toward any contest whose dates include it.'));
       box.appendChild(empty);
     }
 

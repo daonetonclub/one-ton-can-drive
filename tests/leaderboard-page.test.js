@@ -347,7 +347,7 @@ test('contests box: nothing running says so; a tied finished contest names every
     { name: 'Tie race', startDay: day(-2), endDay: day(-1), scope: 'advisory', filter: 'all', description: '', prize: '' }
   ] });
   const box = page.locator('#race-box');
-  assert.match(await box.locator('.race-empty').innerText(), /^No contests running right now\./);
+  assert.match(await box.locator('.race-empty').innerText(), /^No contests announced yet\./);
   assert.equal((await box.locator('.chip').innerText()).replace(/\s+/g, ' ').trim(), '🏆 Tie race won by Birch, Cedar and Maple (tied, 7 lbs)');
   await context.close();
 });
