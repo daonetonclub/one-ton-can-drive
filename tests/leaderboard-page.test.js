@@ -121,13 +121,13 @@ test('on the first day there is no "yesterday" and no amber', async () => {
 
 test('grade board and drill-down: grade, then advisory, then back the same way', async () => {
   const { page, context } = await open();
-  assert.deepEqual(await rowsText(page), ['#1 Grade 9 24 lb', '#2 Grade 10 7 lb']);
+  assert.deepEqual(await rowsText(page), ['🥇 Grade 9 24 lb', '🥈 Grade 10 7 lb']);
   await page.locator('#rows li').first().locator('button').click();
   assert.equal(await page.locator('#view-title').textContent(), 'Grade 9 advisories');
-  assert.deepEqual(await rowsText(page), ['#1 Maple 2 of 2 have donated 17 lb', '#2 Birch 1 of 2 have donated 7 lb']);
+  assert.deepEqual(await rowsText(page), ['🥇 Maple 2 of 2 have donated 17 lb', '🥈 Birch 1 of 2 have donated 7 lb']);
   await page.locator('#rows li').nth(1).locator('button').click();
   assert.equal(await page.locator('#view-title').textContent(), 'Birch advisory');
-  assert.deepEqual(await rowsText(page), ['#1 Cy C. 7 lb', '#2 Di D. 0 lb']);
+  assert.deepEqual(await rowsText(page), ['🥇 Cy C. 7 lb', '🥈 Di D. 0 lb']);
   await page.click('#back');
   assert.equal(await page.locator('#view-title').textContent(), 'Grade 9 advisories');
   await page.click('#back');
@@ -139,14 +139,14 @@ test('tabs: advisories, top students (ties share a place), faculty', async () =>
   const { page, context } = await open();
   await page.getByRole('tab', { name: 'Advisories' }).click();
   assert.deepEqual(await rowsText(page), [
-    '#1 Maple Grade 9 · 2 of 2 have donated 17 lb', '#2 Birch Grade 9 · 1 of 2 have donated 7 lb',
-    '#2 Cedar Grade 10 · 2 of 2 have donated 7 lb']);
+    '🥇 Maple Grade 9 · 2 of 2 have donated 17 lb', '🥈 Birch Grade 9 · 1 of 2 have donated 7 lb',
+    '🥈 Cedar Grade 10 · 2 of 2 have donated 7 lb']);
   await page.getByRole('tab', { name: 'Top students' }).click();
   assert.deepEqual(await rowsText(page), [
-    '#1 Ann A. Maple · Grade 9 10 lb', '#2 Bo B. Maple · Grade 9 7 lb', '#2 Cy C. Birch · Grade 9 7 lb',
+    '🥇 Ann A. Maple · Grade 9 10 lb', '🥈 Bo B. Maple · Grade 9 7 lb', '🥈 Cy C. Birch · Grade 9 7 lb',
     '#4 Ed E. Cedar · Grade 10 5 lb', '#5 Flo F. Cedar · Grade 10 2 lb']);
   await page.getByRole('tab', { name: 'Faculty' }).click();
-  assert.deepEqual(await rowsText(page), ['#1 Pat T. 12 lb']);
+  assert.deepEqual(await rowsText(page), ['🥇 Pat T. 12 lb']);
   await context.close();
 });
 
@@ -160,7 +160,7 @@ test('contest tabs appear only while a contest is running', async () => {
   ] }));
   assert.deepEqual(await page.getByRole('tab').allTextContents(), ['Grades', 'Advisories', 'Top students', 'Faculty', 'Find me', 'This week']);
   await page.getByRole('tab', { name: 'This week' }).click();
-  assert.deepEqual(await rowsText(page), ['#1 Bo B. 7 lb', '#1 Cy C. 7 lb', '#3 Ed E. 5 lb', '#4 Flo F. 2 lb']);
+  assert.deepEqual(await rowsText(page), ['🥇 Bo B. 7 lb', '🥇 Cy C. 7 lb', '🥉 Ed E. 5 lb', '#4 Flo F. 2 lb']);
   await context.close();
 });
 
@@ -267,10 +267,10 @@ test('hallway screen: big number, date stamp with day count, and short boards (d
   const { page, context } = await openTv();
   assert.equal(await page.locator('#tv-total').textContent(), '43 lb');
   assert.match(await page.locator('#tv-stamp').textContent(), /^Standings as of [A-Z][a-z]{2} \d{1,2}, day 6 of 36$/);
-  assert.deepEqual(await tvRows(page, 'tv-grades'), ['#1 Grade 9 24 lb', '#2 Grade 10 7 lb']);
-  assert.deepEqual(await tvRows(page, 'tv-advisories'), ['#1 Maple 17 lb', '#2 Birch 7 lb', '#2 Cedar 7 lb']);
+  assert.deepEqual(await tvRows(page, 'tv-grades'), ['🥇 Grade 9 24 lb', '🥈 Grade 10 7 lb']);
+  assert.deepEqual(await tvRows(page, 'tv-advisories'), ['🥇 Maple 17 lb', '🥈 Birch 7 lb', '🥈 Cedar 7 lb']);
   assert.deepEqual(await tvRows(page, 'tv-students'),
-    ['#1 Ann A. 10 lb', '#2 Bo B. 7 lb', '#2 Cy C. 7 lb', '#4 Ed E. 5 lb', '#5 Flo F. 2 lb']);
+    ['🥇 Ann A. 10 lb', '🥈 Bo B. 7 lb', '🥈 Cy C. 7 lb', '#4 Ed E. 5 lb', '#5 Flo F. 2 lb']);
   const text = await page.locator('body').innerText();
   for (const p of roster) assert.equal(text.includes(p.name), false, 'no full name: ' + p.name);
   assert.equal(text.includes('Pat T.'), false, 'faculty stay off the student board');
@@ -330,7 +330,7 @@ test('contests box: running contest with its prize and top 3; upcoming and finis
   assert.match(metas[0], /^All students · .* to .* · Front row at assembly$/);
   assert.match(metas[1], /^Grades · .* · Prize: to be announced$/);
   const firstCol = (await box.locator('.race-col').first().locator('.race-row').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim());
-  assert.deepEqual(firstCol, ['1 Bo B. 7 lbs', '1 Cy C. 7 lbs', '3 Ed E. 5 lbs']);
+  assert.deepEqual(firstCol, ['🥇 Bo B. 7 lbs', '🥇 Cy C. 7 lbs', '🥉 Ed E. 5 lbs']);
   const chips = (await box.locator('.chip').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim());
   assert.equal(chips.length, 2);
   assert.match(chips[0], /^📅 Next month starts [A-Z][a-z]{2} \d{1,2} · Pizza at the game$/);
@@ -375,4 +375,21 @@ test('Find me when nobody has logged anything yet', async () => {
   } finally {
     donations.splice(0, 0, ...saved);
   }
+});
+
+test('tapping a student in the drill-down opens their card, and Back returns', async () => {
+  const { page, context } = await open();
+  await page.locator('#rows li').first().locator('button').click();          // Grade 9
+  await page.getByRole('button', { name: /Birch/ }).click();                 // Birch advisory
+  await page.getByRole('button', { name: /Cy C\./ }).click();                // a student
+  await page.locator('#card-name', { hasText: 'Cy C.' }).waitFor();
+  assert.equal(await page.locator('#card-back').textContent(), '← Back');
+  await page.click('#card-back');
+  assert.equal(await page.locator('#view-title').textContent(), 'Birch advisory');
+  await page.getByRole('tab', { name: 'Top students' }).click();
+  await page.getByRole('button', { name: /Ann A\./ }).click();
+  await page.locator('#card-name', { hasText: 'Ann A.' }).waitFor();
+  await page.click('#card-back');
+  assert.equal(await page.locator('#view-title').textContent(), 'Top students');
+  await context.close();
 });

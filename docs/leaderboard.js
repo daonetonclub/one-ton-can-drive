@@ -160,7 +160,7 @@
         if (!top.length) col.appendChild(el('div', 'race-empty', 'No donations yet. Be first.'));
         top.forEach(function (r) {
           var row = el('div', 'race-row' + (r.rank === 1 ? ' first' : ''));
-          row.appendChild(el('span', 'r', String(r.rank)));
+          row.appendChild(el('span', 'r', medal(r.rank)));
           row.appendChild(el('span', 'nm', contestLabel(c, r)));
           row.appendChild(el('span', 'ct', fmt(r.lb) + ' lbs'));
           col.appendChild(row);
@@ -226,10 +226,18 @@
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(t.key === tab));
       b.textContent = t.label;
-      b.addEventListener('click', function () { tab = t.key; route = []; drawView(); drawTabs(); });
+      b.addEventListener('click', function () {
+        tab = t.key; route = [];
+        if (cameFrom) { cameFrom = null; cardFor = null; }  // a tab tap starts fresh
+        drawView(); drawTabs();
+      });
       nav.appendChild(b);
     });
   }
+
+  // 🥇 🥈 🥉 for places 1 to 3, then #4, #5... (decision 29). Ties share
+  // a place, so they share a medal too.
+  function medal(rank) { return ({ 1: '🥇', 2: '🥈', 3: '🥉' })[rank] || '#' + rank; }
 
   function row(rank, name, meta, lb, onTap) {
     var li = document.createElement('li');
@@ -238,7 +246,7 @@
     if (onTap) { inner.type = 'button'; inner.addEventListener('click', onTap); }
     inner.innerHTML = '<span class="rank"></span><span class="info"><span class="name"></span>' +
       '<span class="meta"></span></span><span class="lb"></span>';
-    inner.querySelector('.rank').textContent = '#' + rank;
+    inner.querySelector('.rank').textContent = medal(rank);
     inner.querySelector('.name').textContent = name;
     inner.querySelector('.meta').textContent = meta || '';
     inner.querySelector('.lb').textContent = fmt(lb) + ' lb';
@@ -268,7 +276,18 @@
 
   function studentsOf(advisory) {
     return rerank(data.students.filter(function (s) { return s.advisory === advisory; }))
-      .map(function (s) { return row(s.rank, s.name, '', s.lb); });
+      .map(function (s) { return row(s.rank, s.name, '', s.lb, function () { openPerson(s.id); }); });
+  }
+
+  // Tapping a person opens their Find me card; "← Back" returns to the board
+  // they came from (decision 30).
+  var cameFrom = null;
+  function openPerson(id) {
+    cameFrom = { tab: tab, route: route.slice() };
+    tab = 'findme';
+    cardFor = id;
+    drawTabs();
+    drawView();
   }
 
   function advisoriesOf(grade) {
@@ -304,19 +323,19 @@
     }
     if (tab === 'students') {
       return show('Top students', 'Tied students share a place.', data.topStudents.map(function (s) {
-        return row(s.rank, s.name, s.advisory + ' · Grade ' + s.grade, s.lb);
+        return row(s.rank, s.name, s.advisory + ' · Grade ' + s.grade, s.lb, function () { openPerson(s.id); });
       }));
     }
     if (tab === 'faculty') {
       return show('Faculty and staff', 'Counts toward the ton, but not toward the student races.',
-        data.faculty.map(function (f) { return row(f.rank, f.name, '', f.lb); }));
+        data.faculty.map(function (f) { return row(f.rank, f.name, '', f.lb, function () { openPerson(f.id); }); }));
     }
     var contest = data.contests[Number(tab.replace('contest', ''))];
     var note = (contest.description ? contest.description + ' ' : '') + 'Ends ' + longDate(contest.endDay) + '.';
     show(contest.name, note, contest.rows.map(function (r) {
       var name = contest.scope === 'grade' ? 'Grade ' + r.name : r.name;
       var meta = contest.scope === 'advisory' ? participation(r) : '';
-      return row(r.rank, name, meta, r.lb);
+      return row(r.rank, name, meta, r.lb, r.id ? function () { openPerson(r.id); } : null);
     }));
   }
 
@@ -372,7 +391,7 @@
   function openCard(id) {
     $('findme-search').hidden = true;
     $('card').hidden = false;
-    $('card-back').textContent = id === rememberedId() ? 'Not you? Search again' : '← Search again';
+    $('card-back').textContent = cameFrom ? '← Back' : id === rememberedId() ? 'Not you? Search again' : '← Search again';
     askedFor = id;
     $('card-name').innerHTML = '<span class="spinner small" aria-hidden="true"></span> Loading…';
     ['card-where', 'card-total', 'card-moveup'].forEach(function (k) { $(k).textContent = ''; });
@@ -428,6 +447,14 @@
 
   $('findme-input').addEventListener('input', function (e) { drawResults(e.target.value); });
   $('card-back').addEventListener('click', function () {
+    if (cameFrom) {
+      tab = cameFrom.tab;
+      route = cameFrom.route;
+      cameFrom = null;
+      cardFor = null;
+      drawTabs();
+      return drawView();
+    }
     cardFor = '';               // '' means "searching", so the remembered person doesn't reopen
     $('card').hidden = true;
     $('findme-search').hidden = false;
@@ -456,7 +483,7 @@
     rows.slice(0, TV_MAX_ROWS).forEach(function (r) {
       var li = document.createElement('li');
       li.innerHTML = '<span class="rank"></span><span class="name"></span><span class="lb"></span>';
-      li.querySelector('.rank').textContent = '#' + r.rank;
+      li.querySelector('.rank').textContent = medal(r.rank);
       li.querySelector('.name').textContent = label(r);
       li.querySelector('.lb').textContent = fmt(r.lb) + ' lb';
       list.appendChild(li);

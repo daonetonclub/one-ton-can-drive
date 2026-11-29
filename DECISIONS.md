@@ -39,3 +39,5 @@ Written decisions win over the spec and mockup. `PLAN.md` (coming) is the source
 26. **Food bank partner (13 November 2026):** TABLE. Ben types its name into Config food_bank, exactly as it should appear on the How it works page.
 27. **Faculty and staff can log cans (27 November 2026):** approved in person by the faculty advisor. Faculty and staff are loaded by name only (no emails), since the first-donation email isn't approved.
 28. **Cans only (27 November 2026):** the drive collects canned food only, not other non-perishables. The How it works page says so; which cans are most wanted can be added closer to launch.
+29. **Medals (30 November 2026):** places 1, 2 and 3 show as 🥇 🥈 🥉 on every board, the contests box and the hallway screen; #4 onwards stay numbers. Ties share a medal, like they share a place.
+30. **Tap a person to open their card (30 November 2026):** in the drill-down, Top students, Faculty and student contest boards, tapping a person opens their Find me card, with "← Back" to the board they came from. It shows nothing Find me didn't already show.
