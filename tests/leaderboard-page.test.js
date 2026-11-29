@@ -127,7 +127,7 @@ test('grade board and drill-down: grade, then advisory, then back the same way',
   assert.deepEqual(await rowsText(page), ['🥇 Maple 2 of 2 have donated 17 lb', '🥈 Birch 1 of 2 have donated 7 lb']);
   await page.locator('#rows li').nth(1).locator('button').click();
   assert.equal(await page.locator('#view-title').textContent(), 'Birch advisory');
-  assert.deepEqual(await rowsText(page), ['🥇 Cy C. 7 lb', '🥈 Di D. 0 lb']);
+  assert.deepEqual(await rowsText(page), ['🥇 Cy C. 7 lb', '– Di D. 0 lb']);
   await page.click('#back');
   assert.equal(await page.locator('#view-title').textContent(), 'Grade 9 advisories');
   await page.click('#back');
@@ -392,4 +392,17 @@ test('tapping a student in the drill-down opens their card, and Back returns', a
   await page.click('#card-back');
   assert.equal(await page.locator('#view-title').textContent(), 'Top students');
   await context.close();
+});
+
+test('with nothing logged, nobody gets a medal or a place', async () => {
+  const saved = donations.splice(0, donations.length);
+  try {
+    const { page, context } = await open();
+    assert.deepEqual(await rowsText(page), ['– Grade 9 0 lb', '– Grade 10 0 lb']);
+    await page.getByRole('tab', { name: 'Advisories' }).click();
+    assert.ok((await rowsText(page)).every(t => t.startsWith('– ')));
+    await context.close();
+  } finally {
+    donations.splice(0, 0, ...saved);
+  }
 });

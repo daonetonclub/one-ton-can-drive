@@ -38,7 +38,7 @@
 
   // Standard competition ranking within a sub-list (1, 2, 2, 4).
   function rerank(rows) {
-    var sorted = rows.slice().sort(function (a, b) { return b.total - a.total || a.name.localeCompare(b.name); });
+    var sorted = rows.slice().sort(function (a, b) { return b.total - a.total || a.name.localeCompare(b.name, undefined, { numeric: true }); });
     var rank = 0;
     return sorted.map(function (r, i) {
       if (i === 0 || r.total !== sorted[i - 1].total) rank = i + 1;
@@ -238,6 +238,8 @@
   // 🥇 🥈 🥉 for places 1 to 3, then #4, #5... (decision 29). Ties share
   // a place, so they share a medal too.
   function medal(rank) { return ({ 1: '🥇', 2: '🥈', 3: '🥉' })[rank] || '#' + rank; }
+  // Nobody with nothing logged gets a place or a medal: they show a dash.
+  function place(rank, lb) { return lb > 0 ? medal(rank) : '–'; }
 
   function row(rank, name, meta, lb, onTap) {
     var li = document.createElement('li');
@@ -246,7 +248,7 @@
     if (onTap) { inner.type = 'button'; inner.addEventListener('click', onTap); }
     inner.innerHTML = '<span class="rank"></span><span class="info"><span class="name"></span>' +
       '<span class="meta"></span></span><span class="lb"></span>';
-    inner.querySelector('.rank').textContent = medal(rank);
+    inner.querySelector('.rank').textContent = place(rank, lb);
     inner.querySelector('.name').textContent = name;
     inner.querySelector('.meta').textContent = meta || '';
     inner.querySelector('.lb').textContent = fmt(lb) + ' lb';

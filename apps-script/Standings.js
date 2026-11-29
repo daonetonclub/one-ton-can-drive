@@ -18,7 +18,7 @@ function assignRanks(rows) {
 
 function sortByTotal(rows) {
   return rows.sort(function (a, b) {
-    return b.total - a.total || String(a.name).localeCompare(String(b.name));
+    return b.total - a.total || String(a.name).localeCompare(String(b.name), undefined, { numeric: true });
   });
 }
 
