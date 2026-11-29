@@ -372,6 +372,7 @@
   function openCard(id) {
     $('findme-search').hidden = true;
     $('card').hidden = false;
+    $('card-back').textContent = id === rememberedId() ? 'Not you? Search again' : '← Search again';
     askedFor = id;
     $('card-name').innerHTML = '<span class="spinner small" aria-hidden="true"></span> Loading…';
     ['card-where', 'card-total', 'card-moveup'].forEach(function (k) { $(k).textContent = ''; });
@@ -397,7 +398,10 @@
     $('card-where').textContent = r.type === 'faculty' ? 'Faculty and staff' : r.advisory + ' advisory · Grade ' + r.grade;
     $('card-total').textContent = fmt(r.totalLb) + ' lb so far';
     var ranks = $('card-ranks');
-    if (r.type === 'faculty') {
+    if (!r.totalCans) {
+      // Nothing logged yet: ranks would be a meaningless tie with everyone else.
+      addItem(ranks, 'Not on the board yet.');
+    } else if (r.type === 'faculty') {
       addItem(ranks, '#' + r.faculty.rank + ' of ' + r.faculty.of + ' on the faculty board');
     } else {
       addItem(ranks, '#' + r.advisoryRank.rank + ' of ' + r.advisoryRank.of + ' in ' + r.advisory + ' advisory');
@@ -405,7 +409,11 @@
       addItem(ranks, '#' + r.school.rank + ' of ' + r.school.of + ' in the school');
     }
     var m = r.moveUp;
-    if (!m) {
+    if (!r.totalCans && !m) {
+      $('card-moveup').textContent = 'Nobody has logged cans yet. Log yours to get on the board first.';
+    } else if (!r.totalCans) {
+      $('card-moveup').textContent = 'Log ' + m.cans + ' ' + cansWord(m.cans) + ' to get on the board at #' + m.rank + '.';
+    } else if (!m) {
       $('card-moveup').textContent = "You're in first place.";
     } else {
       $('card-moveup').textContent = m.cans + ' more ' + cansWord(m.cans) + ' puts you at #' + m.rank +

@@ -164,7 +164,9 @@
 
   function tidyCans() {
     var box = $('cans');
-    box.value = box.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+    // Only tidy spaces and leading zeros. Letters are left in place so the
+    // check can say "whole number" instead of quietly emptying the box.
+    if (/^[\d\s]*$/.test(box.value)) box.value = box.value.replace(/\s/g, '').replace(/^0+(?=\d)/, '');
   }
 
   function currentCans() {
@@ -198,8 +200,10 @@
 
   function submit() {
     if (saving) return;
-    tidyCans();
     hideMessage();
+    var raw = $('cans').value.trim();
+    if (raw && /[^0-9\s]/.test(raw)) { showMessage('Please enter a whole number of cans.'); return; }
+    tidyCans();
     var n = checkedCans();
     if (n === null) return;
     if (n >= CONFIRM_AT) {
@@ -286,10 +290,27 @@
       li.textContent = f;
       list.appendChild(li);
     });
-    $('report').href = 'mailto:' + ORGANIZER + '?subject=' + encodeURIComponent('Something wrong with my entry') +
-      '&body=' + encodeURIComponent('Name: ' + r.name + '\nCans: ' + r.cans + '\nTime: ' +
-      lastDone.at.toLocaleString() + '\n\nWhat went wrong:\n');
+    contactOn($('report'), 'Something wrong with my entry',
+      'Name: ' + r.name + '\nCans: ' + r.cans + '\nTime: ' + lastDone.at.toLocaleString() + '\n\nWhat went wrong:\n');
     show('done');
+  }
+
+  // ---- Emailing the club ----
+  // A plain mailto link does nothing on computers without a mail app (the
+  // school uses Outlook on the web), so show the address with Copy and
+  // Open in Outlook buttons, plus the mail-app link.
+  function contactOn(link, subject, body) {
+    link.href = '#';
+    link.onclick = function (e) {
+      e.preventDefault();
+      var q = '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      $('contact-mailto').href = 'mailto:' + ORGANIZER + q;
+      $('contact-outlook').href = 'https://outlook.office.com/mail/deeplink/compose?to=' +
+        encodeURIComponent(ORGANIZER) + '&subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      $('contact-address').textContent = ORGANIZER;
+      $('contact-copied').hidden = true;
+      $('contact').hidden = false;
+    };
   }
 
   // ---- Is the drive open? ----
@@ -331,7 +352,7 @@
 
   function start() {
     document.querySelectorAll('.not-listed').forEach(function (a) {
-      a.href = 'mailto:' + ORGANIZER + '?subject=' + encodeURIComponent("I'm not on the One Ton list");
+      contactOn(a, "I'm not on the One Ton list", 'My name, grade and advisory:\n');
     });
     Promise.all([api({ action: 'roster' }), api({ action: 'leaderboard' })])
       .then(function (replies) {
@@ -360,7 +381,11 @@
       case 'minus': tidyCans(); setCans(Math.max(currentCans() - 1, 1)); break;
       case 'plus': tidyCans(); setCans(Math.min(currentCans() + 1, MAX_CANS)); break;
       case 'submit': submit(); break;
-      case 'confirm-yes': save(currentCans()); break;
+      case 'confirm-yes':
+        $('confirm').hidden = true;
+        $('submit').hidden = false;
+        save(currentCans());
+        break;
       case 'confirm-fix':
         $('confirm').hidden = true;
         $('submit').hidden = false;
@@ -369,6 +394,12 @@
         break;
       case 'not-me': forgetMe(); me = null; showGrades(); break;
       case 'log-more': choose(me, true); break;
+      case 'contact-close': $('contact').hidden = true; break;
+      case 'contact-copy':
+        (navigator.clipboard ? navigator.clipboard.writeText(ORGANIZER) : Promise.reject())
+          .then(function () { $('contact-copied').hidden = false; })
+          .catch(function () { $('contact-copied').hidden = true; });
+        break;
     }
   });
 

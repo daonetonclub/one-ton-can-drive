@@ -205,9 +205,8 @@ test('Find me: someone with nothing donated is found, with ranks and a way up', 
   await page.locator('#card-name', { hasText: 'Di D.' }).waitFor();
   assert.equal(await page.locator('#card-where').textContent(), 'Birch advisory · Grade 9');
   assert.equal(await page.locator('#card-total').textContent(), '0 lb so far');
-  assert.deepEqual(await page.locator('#card-ranks li').allTextContents(),
-    ['#2 of 2 in Birch advisory', '#4 of 4 in Grade 9', '#6 of 6 in the school']);
-  assert.equal(await page.locator('#card-moveup').textContent(), '2 more cans puts you at #5.');
+  assert.deepEqual(await page.locator('#card-ranks li').allTextContents(), ['Not on the board yet.']);
+  assert.equal(await page.locator('#card-moveup').textContent(), 'Log 2 cans to get on the board at #5.');
   assert.deepEqual(await page.locator('#card-history li').allTextContents(), ['Nothing logged yet.']);
   await context.close();
 });
@@ -233,7 +232,7 @@ test('Find me: staff who have donated nothing are found too', async () => {
   await page.locator('#findme-results button').first().click();
   await page.locator('#card-name', { hasText: 'Sam S.' }).waitFor();
   assert.equal(await page.locator('#card-where').textContent(), 'Faculty and staff');
-  assert.deepEqual(await page.locator('#card-ranks li').allTextContents(), ['#2 of 2 on the faculty board']);
+  assert.deepEqual(await page.locator('#card-ranks li').allTextContents(), ['Not on the board yet.']);
   await context.close();
 });
 
@@ -242,6 +241,7 @@ test('Find me opens on you if this phone remembers you', async () => {
   await page.getByRole('tab', { name: 'Find me' }).click();
   await page.locator('#card-name', { hasText: 'Ann A.' }).waitFor();
   assert.equal(await page.locator('#card-moveup').textContent(), "You're in first place.");
+  assert.equal(await page.locator('#card-back').textContent(), 'Not you? Search again');
   await context.close();
 });
 
@@ -359,4 +359,20 @@ test('the leaderboard shows a spinner while it loads', async () => {
   await page.goto(base + 'leaderboard.html');
   assert.equal(await page.locator('#loading .spinner').isVisible(), true);
   await context.close();
+});
+
+test('Find me when nobody has logged anything yet', async () => {
+  const saved = donations.splice(0, donations.length);
+  try {
+    const { page, context } = await open();
+    await page.getByRole('tab', { name: 'Find me' }).click();
+    await page.fill('#findme-input', 'ann');
+    await page.locator('#findme-results button').first().click();
+    await page.locator('#card-name', { hasText: 'Ann A.' }).waitFor();
+    assert.deepEqual(await page.locator('#card-ranks li').allTextContents(), ['Not on the board yet.']);
+    assert.equal(await page.locator('#card-moveup').textContent(), 'Nobody has logged cans yet. Log yours to get on the board first.');
+    await context.close();
+  } finally {
+    donations.splice(0, 0, ...saved);
+  }
 });

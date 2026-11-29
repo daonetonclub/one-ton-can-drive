@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261129a">
+<link rel="stylesheet" href="style.css?v=20261130a">
 </head>
 <body>
 <nav class="site-nav">
@@ -127,9 +127,20 @@
       <a class="btn-ghost quiet" id="report" href="#">Something wrong with this entry?</a>
     </div>
   </section>
+  <div class="contact-panel" id="contact" hidden role="dialog" aria-label="Email the One Ton Club">
+    <p class="contact-title">Email the One Ton Club</p>
+    <p class="contact-address" id="contact-address"></p>
+    <div class="contact-buttons">
+      <button class="btn-ghost-solid" data-action="contact-copy">Copy address</button>
+      <a class="btn-ghost-solid" id="contact-outlook" href="#" target="_blank" rel="noopener">Open in Outlook</a>
+      <a class="btn-ghost-solid" id="contact-mailto" href="#">Open email app</a>
+    </div>
+    <p class="muted small" id="contact-copied" hidden>Copied!</p>
+    <button class="btn-ghost quiet" data-action="contact-close">Close</button>
+  </div>
 </main>
 
-<script src="config.js?v=20261129a"></script>
-<script src="app.js?v=20261129a"></script>
+<script src="config.js?v=20261130a"></script>
+<script src="app.js?v=20261130a"></script>
 </body>
 </html>

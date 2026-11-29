@@ -217,7 +217,13 @@ test('done screen shows what the donation did', async () => {
   assert.match(text, /You moved from #4 to #2\./);
   assert.match(text, /You passed 2 people\./);
   assert.match(text, /Maple advisory is #1 with 12 lbs\. 2 of 2 have donated\./);
-  assert.match(await page.getAttribute('#report', 'href'), /^mailto:/);
+  await page.click('#report');
+  assert.equal(await page.locator('#contact').isVisible(), true);
+  assert.equal(await page.locator('#contact-address').textContent(), 'daonetonclub@gmail.com');
+  assert.match(await page.getAttribute('#contact-mailto', 'href'), /^mailto:daonetonclub@gmail\.com\?subject=Something/);
+  assert.match(await page.getAttribute('#contact-outlook', 'href'), /^https:\/\/outlook\.office\.com\/mail\/deeplink\/compose\?to=/);
+  await page.click('[data-action=contact-close]');
+  assert.equal(await page.locator('#contact').isVisible(), false);
   await context.close();
 });
 
@@ -448,4 +454,36 @@ test('a spinner shows while names load and while a save is in progress', async (
   await p2.goto(base + 'donate.html');
   assert.equal(await p2.locator('#screen-loading .spinner').isVisible(), true);
   await c2.close();
+});
+
+test('typing letters says "whole number", not "How many cans?"', async () => {
+  const { page, fake, context } = await open();
+  await pickAvery(page);
+  await page.fill('#cans', 'abc');
+  await page.click('#submit');
+  assert.equal(await page.locator('#cans-message').textContent(), 'Please enter a whole number of cans.');
+  assert.equal(fake.state.saves.length, 0);
+  await context.close();
+});
+
+test('tapping Yes on "Just checking" shows the spinner right away', async () => {
+  const { page, context } = await open({ delay: 800 });
+  await pickAvery(page);
+  await page.fill('#cans', '22');
+  await page.click('#submit');
+  await page.click('[data-action=confirm-yes]');
+  assert.equal(await page.locator('#confirm').isVisible(), false);
+  await page.locator('#submit .spinner').waitFor();
+  await page.locator('#screen-done').waitFor();
+  await context.close();
+});
+
+test('"Not on the list?" offers Copy and Open in Outlook', async () => {
+  const { page, context } = await open();
+  await page.getByRole('button', { name: /^9/ }).click();
+  await page.getByRole('button', { name: 'Maple' }).click();
+  await page.locator('#screen-name .not-listed').click();
+  assert.equal(await page.locator('#contact').isVisible(), true);
+  assert.match(await page.getAttribute('#contact-mailto', 'href'), /subject=I'm%20not%20on%20the%20One%20Ton%20list|subject=I%27m%20not/);
+  await context.close();
 });

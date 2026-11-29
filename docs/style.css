@@ -395,3 +395,10 @@ body.tv main { max-width: none; min-height: 100vh; display: flex; align-items: c
 .btn-primary.busy:disabled { opacity: 1; cursor: progress; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+
+/* ---- Email-the-club panel (donation page) ---- */
+.contact-panel { position: fixed; left: 16px; right: 16px; bottom: 16px; max-width: 520px; margin: 0 auto; background: white; border: 1.5px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center; z-index: 10; }
+.contact-title { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 600; color: var(--cav); margin: 0 0 4px; }
+.contact-address { font-weight: 600; font-size: 16px; margin: 0 0 12px; word-break: break-all; }
+.contact-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.btn-ghost-solid { flex: 1; min-width: 130px; padding: 11px 12px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--cream); color: var(--cav); font-weight: 600; font-size: 14px; text-decoration: none; text-align: center; }
