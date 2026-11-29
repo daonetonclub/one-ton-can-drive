@@ -231,7 +231,8 @@ function buildLeaderboard(donations, roster, config, contests, today) {
     students: named(students),
     faculty: named(topWithTies(board('faculty'), 1000)),
     staff: named(board('faculty')),
-    contests: contests.map(function (c) {
+    // A contest that ends before it starts is a typo; skip it rather than show it.
+    contests: contests.filter(function (c) { return c.endDay >= c.startDay; }).map(function (c) {
       // upcoming / running / finished, from today and the contest's own dates.
       var status = today < c.startDay ? 'upcoming' : today > c.endDay ? 'finished' : 'running';
       var out = { name: c.name, description: c.description, scope: c.scope, filter: c.filter,

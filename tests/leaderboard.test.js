@@ -149,3 +149,10 @@ test('bins come from the Config cell, one per line, with an optional detail', ()
   assert.deepEqual([withBins.bins, withBins.foodBank], [[{ place: 'Gym lobby', detail: '' }], 'Test Food Bank']);
   assert.deepEqual([lb.bins, lb.foodBank], [[], '']);
 });
+
+test('a contest whose end date is before its start date is skipped', () => {
+  const typo = { name: 'Typo', startDay: '2027-02-10', endDay: '2027-02-01', scope: 'student', filter: 'all', description: '' };
+  const ok = { name: 'Fine', startDay: '2027-02-01', endDay: '2027-02-01', scope: 'student', filter: 'all', description: '' };
+  const out = S.buildLeaderboard(donations, roster, config, [typo, ok], '2027-02-01').contests;
+  assert.deepEqual(out.map(c => [c.name, c.status]), [['Fine', 'running']]);
+});
