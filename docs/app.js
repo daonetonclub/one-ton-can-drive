@@ -220,7 +220,10 @@
     if (saving) return;
     saving = true;
     $('submit').disabled = true;
-    $('submit').textContent = 'Saving…';
+    // A spinner on the button, so it's obvious the tap worked while the
+    // server saves (a few seconds).
+    $('submit').innerHTML = '<span class="spinner small" aria-hidden="true"></span> Counting your cans…';
+    $('submit').classList.add('busy');
     // A retry of the same cans for the same person reuses the code, so if the
     // first try did reach the Sheet, the server won't log it again.
     if (!pending || pending.cans !== n || pending.personId !== me.id) {
@@ -250,6 +253,7 @@
         saving = false;
         $('submit').disabled = false;
         $('submit').textContent = 'Count my cans';
+        $('submit').classList.remove('busy');
         $('submit').hidden = false;
         $('confirm').hidden = true;
       });

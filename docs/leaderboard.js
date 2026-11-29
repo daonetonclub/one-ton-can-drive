@@ -373,7 +373,7 @@
     $('findme-search').hidden = true;
     $('card').hidden = false;
     askedFor = id;
-    $('card-name').textContent = 'Loading…';
+    $('card-name').innerHTML = '<span class="spinner small" aria-hidden="true"></span> Loading…';
     ['card-where', 'card-total', 'card-moveup'].forEach(function (k) { $(k).textContent = ''; });
     $('card-ranks').innerHTML = '';
     $('card-history').innerHTML = '';

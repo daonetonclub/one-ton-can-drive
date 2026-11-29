@@ -430,3 +430,22 @@ test('done screen wording for a single can', async () => {
   assert.equal(await page.locator('#done-summary').textContent(), "1 can counted for Avery T. It's already on the leaderboard.");
   await context.close();
 });
+
+test('a spinner shows while names load and while a save is in progress', async () => {
+  const { page, fake, context } = await open({ delay: 800 });
+  await pickAvery(page);
+  await page.fill('#cans', '3');
+  await page.click('#submit');
+  await page.locator('#submit .spinner').waitFor();
+  assert.equal(await page.locator('#submit').textContent(), ' Counting your cans…');
+  assert.equal(await page.locator('#submit').isDisabled(), true);
+  await page.locator('#screen-done').waitFor();
+  assert.equal(fake.state.saves.length, 1);
+  await context.close();
+  const c2 = await browser.newContext();
+  const p2 = await c2.newPage();
+  await p2.route('https://script.google.com/**', () => {});   // never answers
+  await p2.goto(base + 'donate.html');
+  assert.equal(await p2.locator('#screen-loading .spinner').isVisible(), true);
+  await c2.close();
+});

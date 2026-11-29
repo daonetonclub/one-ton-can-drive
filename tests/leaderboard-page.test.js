@@ -351,3 +351,12 @@ test('contests box: nothing running says so; a tied finished contest names every
   assert.equal((await box.locator('.chip').innerText()).replace(/\s+/g, ' ').trim(), '🏆 Tie race won by Birch, Cedar and Maple (tied, 7 lbs)');
   await context.close();
 });
+
+test('the leaderboard shows a spinner while it loads', async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route('https://script.google.com/**', () => {});   // never answers
+  await page.goto(base + 'leaderboard.html');
+  assert.equal(await page.locator('#loading .spinner').isVisible(), true);
+  await context.close();
+});
