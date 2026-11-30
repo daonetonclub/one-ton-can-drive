@@ -411,3 +411,6 @@ body.tv main { max-width: none; min-height: 100vh; display: flex; align-items: c
 .search-box.pill { border-radius: 999px; padding: 13px 20px; margin-bottom: 0; background: white; }
 .find-me .rows { margin-top: 12px; }
 .find-me .rows:empty { display: none; }
+
+.box-note.gift { background: var(--cav-light); border-color: var(--cav); }
+.box-note.gift strong { color: var(--cav); }

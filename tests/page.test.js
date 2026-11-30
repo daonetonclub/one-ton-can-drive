@@ -531,3 +531,13 @@ test('the home page shows the announced launch date, not the practice start', as
   assert.equal(await page.locator('#eyebrow').textContent(), 'Durham Academy · Jan 19 to Mar 4');
   await context.close();
 });
+
+test('How it works mentions gift cards for prizes', async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route('https://script.google.com/**', r => r.abort());
+  await page.goto(base + 'how.html');
+  assert.equal(await page.locator('.box-note.gift').innerText().then(t => t.replace(/\s+/g, ' ').trim()),
+    '🎁 Want to help with prizes? We welcome gift card donations. Give them to Profe Soletro, or email the One Ton Club at daonetonclub@gmail.com.');
+  await context.close();
+});
