@@ -1,8 +1,11 @@
-// The home page. Fills in the drive dates and running contests from the
-// Sheet; the page still works with its default text if the server is slow.
+// The home page. The date pill comes from the Sheet. The server can take a
+// few seconds to wake up, so the last dates seen are remembered on this
+// device and shown at once; on a first visit the pill fades in when ready.
+// The tagline is fixed text, so nothing jumps in later.
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
+  var STORE_KEY = 'oneTon.homeDates';
 
   function shortDate(day) {
     var p = day.split('-');
@@ -10,17 +13,23 @@
       .toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
 
+  function showDates(start, end) {
+    $('eyebrow').textContent = 'Durham Academy · ' + shortDate(start) + ' to ' + shortDate(end);
+    $('eyebrow').classList.remove('pending');
+  }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (saved && saved.start && saved.end) showDates(saved.start, saved.end);
+  } catch (e) { /* nothing remembered yet */ }
+
   window.ONE_TON.call({ action: 'leaderboard' })
     .then(function (data) {
       if (!data.ok) return;
       var start = data.launchDay || data.startDay;   // the announced start, not the practice one
-      if (start && data.endDay) {
-        $('eyebrow').textContent = 'Durham Academy · ' + shortDate(start) + ' to ' + shortDate(data.endDay);
-      }
-      var running = (data.contests || []).filter(function (c) { return c.status === 'running'; }).length;
-      $('tagline').textContent = 'One school. One goal. One ton of cans. ' + (running
-        ? running + (running === 1 ? ' contest' : ' contests') + ' running right now, and every can counts toward all of them.'
-        : 'Every can counts.');
+      if (!start || !data.endDay) return;
+      showDates(start, data.endDay);
+      try { localStorage.setItem(STORE_KEY, JSON.stringify({ start: start, end: data.endDay })); } catch (e) { /* private mode */ }
     })
-    .catch(function () { /* keep the default text */ });
+    .catch(function () { $('eyebrow').textContent = 'Durham Academy'; $('eyebrow').classList.remove('pending'); });
 })();

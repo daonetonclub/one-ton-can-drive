@@ -163,3 +163,10 @@ test('the launch date people see falls back to the start date', () => {
   assert.equal(withLaunch.launchDay, '2027-01-25');
   assert.equal(withLaunch.startDay, '2027-01-19', 'accepting donations still follows start_date');
 });
+
+test('the food bank link is passed on only if it is an https address', () => {
+  const ok = S.buildLeaderboard(donations, roster, Object.assign({}, config, { foodBank: 'X', foodBankUrl: 'https://example.org/' }), [], TODAY);
+  const bad = S.buildLeaderboard(donations, roster, Object.assign({}, config, { foodBank: 'X', foodBankUrl: 'javascript:alert(1)' }), [], TODAY);
+  assert.equal(ok.foodBankUrl, 'https://example.org/');
+  assert.equal(bad.foodBankUrl, '');
+});

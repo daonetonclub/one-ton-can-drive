@@ -217,6 +217,7 @@ function buildLeaderboard(donations, roster, config, contests, today) {
     milestones: config.milestones,
     bins: parseBins(config.binLocations),
     foodBank: config.foodBank || '',
+    foodBankUrl: /^https:\/\/[^\s]+$/.test(config.foodBankUrl || '') ? config.foodBankUrl : '',
     startDay: config.startDay,
     // What people read: the announced start. Donations still follow startDay.
     launchDay: config.launchDay || config.startDay,

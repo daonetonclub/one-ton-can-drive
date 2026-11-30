@@ -49,8 +49,8 @@
       document.querySelectorAll('#steps .step-dot').forEach(function (dot, i) {
         dot.className = 'step-dot' + (i + 1 < step ? ' done' : i + 1 === step ? ' active' : '');
       });
-      var badge = name === 'grade' ? '' : name === 'staff' ? 'Staff'
-        : name === 'cans' && me ? (me.grade ? 'Grade ' + me.grade : 'Staff')
+      var badge = name === 'grade' ? '' : name === 'staff' ? 'Faculty'
+        : name === 'cans' && me ? (me.grade ? 'Grade ' + me.grade : 'Faculty')
         : picked.grade ? 'Grade ' + picked.grade : '';
       $('grade-badge').textContent = badge;
       $('grade-badge').hidden = !badge;

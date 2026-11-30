@@ -541,3 +541,50 @@ test('How it works mentions gift cards for prizes', async () => {
     '🎁 Want to help with prizes? We welcome gift card donations. Give them to Profe Soletro, or email the One Ton Club at daonetonclub@gmail.com.');
   await context.close();
 });
+
+test('the food bank name links to its website when the Sheet has one', async () => {
+  const fake = fakeServer({ foodBank: 'Test Food Bank' });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route('https://script.google.com/**', async route => {
+    const q = Object.fromEntries(new URL(route.request().url()).searchParams);
+    if (q.action === 'leaderboard') return route.fulfill({ contentType: 'application/json',
+      body: JSON.stringify({ ok: true, foodBank: 'Test Food Bank', foodBankUrl: 'https://example.org/', bins: [], contests: [] }) });
+    return fake.handle(route);
+  });
+  await page.goto(base + 'how.html');
+  await page.locator('#food-bank a').waitFor();
+  assert.equal(await page.locator('#food-bank a').textContent(), 'Test Food Bank');
+  assert.equal(await page.getAttribute('#food-bank a', 'href'), 'https://example.org/');
+  await context.close();
+});
+
+test('a teacher logging cans sees a Faculty chip', async () => {
+  const { page, context } = await open();
+  await page.locator('#screen-grade').waitFor();
+  await page.click('[data-action=staff]');
+  assert.equal(await page.locator('#grade-badge').textContent(), 'Faculty');
+  await page.getByRole('button', { name: 'Pat T.' }).click();
+  assert.equal(await page.locator('#grade-badge').textContent(), 'Faculty');
+  await context.close();
+});
+
+test('the home page remembers the dates, so they show at once next time', async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  let answered = false;
+  await page.route('https://script.google.com/**', async route => {
+    if (answered) return;   // second visit: the server never answers
+    answered = true;
+    route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, launchDay: '2027-01-19', startDay: '2026-11-07', endDay: '2027-03-04', contests: [] }) });
+  });
+  await page.goto(base);
+  await page.locator('#eyebrow', { hasText: 'Jan 19' }).waitFor();
+  await page.reload();
+  assert.equal(await page.locator('#eyebrow').textContent(), 'Durham Academy · Jan 19 to Mar 4');
+  assert.equal(await page.locator('#eyebrow').evaluate(e => e.classList.contains('pending')), false);
+  assert.equal(await page.locator('#tagline').textContent(), 'One school. One goal. One ton of cans.');
+  const bg = await page.locator('.howto-link').evaluate(e => getComputedStyle(e).backgroundColor);
+  assert.equal(bg, 'rgb(255, 255, 255)');
+  await context.close();
+});

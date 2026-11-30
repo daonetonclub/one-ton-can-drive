@@ -18,7 +18,11 @@
         var note = $('food-bank');
         note.innerHTML = '';
         note.appendChild(el('strong', '', 'Where it goes: '));
-        note.appendChild(document.createTextNode('every can goes to ' + data.foodBank + ', which gets food to families in our area.'));
+        note.appendChild(document.createTextNode('every can goes to '));
+        var name = el(data.foodBankUrl ? 'a' : 'span', '', data.foodBank);
+        if (data.foodBankUrl) { name.href = data.foodBankUrl; name.target = '_blank'; name.rel = 'noopener'; }
+        note.appendChild(name);
+        note.appendChild(document.createTextNode(', which gets food to families in our area.'));
       }
       var bins = data.bins || [];
       if (!bins.length) return;
