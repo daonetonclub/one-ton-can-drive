@@ -360,36 +360,38 @@ p { margin: 0 0 8px; }
 .card-total { font-family: 'Fraunces', serif; font-size: 34px; font-weight: 600; color: var(--cav); margin: 6px 0; }
 .moveup { padding: 12px 14px; background: var(--gold-light); border-radius: 10px; font-weight: 500; margin-top: 12px; }
 
-/* ---- Hallway screen (?tv=1): the site's cards, sized for a 1920x1080 screenshot ---- */
+/* ---- Hallway screen (?tv=1): the v36 mockup's TV layout, sized for a 1920x1080 screenshot ---- */
 body.tv .site-nav { display: none; }
 body.tv { line-height: 1.2; }
-body.tv main.page { max-width: none; width: 100%; min-height: 100vh; padding: 3vh 3.5vw; display: flex; align-items: center; }
-#tv { width: 100%; }
-.tv-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.2vh; }
-.tv-title { font-family: 'Fraunces', serif; font-size: 3vw; font-weight: 600; color: var(--cav); margin: 0; letter-spacing: -0.03em; }
-.tv-title em { color: var(--gold); font-weight: 500; }
-.tv-stamp { margin: 0; background: var(--gold-light); color: var(--gold-dark); border-radius: 999px; padding: 0.8vh 1.4vw; font-size: 1.25vw; font-weight: 600; }
-.tv-top { display: grid; grid-template-columns: 1fr 2.6fr; gap: 1.6vw; margin-bottom: 2.2vh; }
-.tv-total-card { background: var(--cav); color: white; border-radius: 1vw; box-shadow: 0 0.4vh 0 var(--cav-dark); display: flex; flex-direction: column; justify-content: center; padding: 2vh 2vw; }
-.tv-total-card .num { font-family: 'Fraunces', serif; font-size: 6vw; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
-.tv-total-card .lbl { font-size: 1.1vw; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; margin-top: 0.6vh; }
-.tv-tracker { background: white; border: 1.5px solid var(--border); border-radius: 1vw; padding: 2.4vh 2vw 2.6vh; box-shadow: var(--shadow); }
-.tv-tracker .ton-title { font-size: 1.7vw; }
+body.tv main.page { max-width: none; width: 100%; min-height: 100vh; padding: 2.4vh 4vw; display: flex; align-items: flex-start; justify-content: center; }
+#tv { width: 100%; max-width: 92vw; }
+.tv-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw; padding-bottom: 1.6vh; margin-bottom: 1.8vh; border-bottom: 2px solid var(--border); }
+.tv-title { font-family: 'Fraunces', serif; font-size: 3vw; font-weight: 600; color: var(--cav); margin: 0; letter-spacing: -0.03em; line-height: 1.05; }
+.tv-stamp { margin: 0.8vh 0 0; color: var(--ink-muted); font-size: 1.3vw; }
+.tv-total-card { text-align: right; background: var(--cav); color: white; border-radius: 0.9vw; box-shadow: 0 0.4vh 0 var(--cav-dark); padding: 1.6vh 1.8vw; }
+.tv-total-card .num { font-family: 'Fraunces', serif; font-size: 3.8vw; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
+.tv-total-card .lbl { font-size: 0.85vw; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; margin-top: 0.5vh; }
+.tv-tracker { background: white; border: 1.5px solid var(--border); border-radius: 0.9vw; padding: 1.8vh 2vw 1.8vh; box-shadow: var(--shadow); }
+.tv-tracker .ton-title { font-size: 1.5vw; }
 .tv-tracker .ton-figures { font-size: 1.1vw; }
-.tv-tracker .ton-bar { height: 3vh; }
-.tv-tracker .ton-tick .mark { height: 4.2vh; }
-.tv-tracker .ton-tick .lab { font-size: 0.95vw; }
-.tv-tracker .ton-pct { font-size: 1vw; margin-top: 3.6vh; }
-.tv-boards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.6vw; }
-.tv-card { background: white; border: 1.5px solid var(--border); border-radius: 1vw; padding: 2vh 1.4vw 1.4vh; box-shadow: var(--shadow); }
-.tv-card h3 { font-family: 'Fraunces', serif; font-size: 1.6vw; color: var(--cav); margin: 0 0 1.2vh; }
-.tv-list { list-style: none; margin: 0; padding: 0; }
-.tv-list li { display: flex; gap: 1vw; align-items: baseline; font-size: 1.3vw; padding: 0.75vh 0.2vw; border-bottom: 1px dashed var(--cream-dark); }
-.tv-list li:last-child { border-bottom: 0; }
-.tv-list .rank { font-family: 'Fraunces', serif; font-weight: 600; color: var(--cav); min-width: 2.4vw; }
-.tv-list .name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tv-list .lb { font-family: 'Fraunces', serif; font-weight: 600; }
-.tv-list li.more { color: var(--ink-muted); border-bottom: 0; }
+.tv-tracker .ton-bar { height: 2.8vh; }
+.tv-tracker .ton-tick .mark { height: 4vh; }
+.tv-tracker .ton-tick .lab { font-size: 0.9vw; }
+.tv-tracker .ton-pct { font-size: 1vw; margin-top: 3vh; }
+.tv-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4vw; margin-top: 1.8vh; }
+.tv-col h2 { font-family: 'Fraunces', serif; font-size: 1.5vw; font-weight: 600; color: var(--cav); margin: 0 0 0.9vh; }
+.tv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5vh; }
+.tv-row { display: flex; align-items: center; gap: 0.9vw; background: white; border: 1.5px solid var(--border); border-radius: 0.7vw; padding: 0.5vh 1vw; box-shadow: var(--shadow); }
+.tv-row.first { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), var(--shadow); }
+.tv-row .badge { flex: none; width: 2vw; height: 2vw; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--cream); color: var(--cav); border: 1.5px solid var(--border); font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.05vw; }
+.tv-row .badge.medal { background: none; border: 0; font-size: 1.7vw; }
+.tv-row .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tv-row .name { font-family: 'Fraunces', serif; font-size: 1.3vw; font-weight: 600;  line-height: 1.15; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-row .meta { font-size: 0.8vw; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-row .count { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+.tv-row .lb { font-family: 'Fraunces', serif; font-size: 1.6vw; font-weight: 600; color: var(--cav); line-height: 1; }
+.tv-row .unit { font-size: 0.65vw; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin-top: 0.3vh; }
+.tv-list li.more, .tv-list li.empty { color: var(--ink-muted); font-size: 1vw; padding: 0.6vh 0.3vw; }
 
 /* ---- Loading spinner (every wait on the server) ---- */
 .loading { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 48px 0; color: var(--ink-muted); font-size: 15px; }

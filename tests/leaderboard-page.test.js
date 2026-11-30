@@ -268,10 +268,12 @@ test('hallway screen: big number, date stamp with day count, and short boards (d
   assert.equal(await page.locator('#tv-total').textContent(), '43');
   assert.equal(await page.locator('#tv-pct').textContent(), '2% to the ton · next milestone 500 lb');
   assert.match(await page.locator('#tv-stamp').textContent(), /^Standings as of [A-Z][a-z]{2} \d{1,2}, day 6 of 36$/);
-  assert.deepEqual(await tvRows(page, 'tv-grades'), ['🥇 Grade 9 24 lb', '🥈 Grade 10 7 lb']);
-  assert.deepEqual(await tvRows(page, 'tv-advisories'), ['🥇 Maple 17 lb', '🥈 Birch 7 lb', '🥈 Cedar 7 lb']);
+  assert.deepEqual(await tvRows(page, 'tv-grades'), ['🥇 Grade 9 4 students 24 LBS', '🥈 Grade 10 2 students 7 LBS']);
+  assert.deepEqual(await tvRows(page, 'tv-advisories'), ['🥇 Maple Grade 9 · 2 students 17 LBS', '🥈 Birch Grade 9 · 2 students 7 LBS',
+    '🥈 Cedar Grade 10 · 2 students 7 LBS']);
   assert.deepEqual(await tvRows(page, 'tv-students'),
-    ['🥇 Ann A. 10 lb', '🥈 Bo B. 7 lb', '🥈 Cy C. 7 lb', '#4 Ed E. 5 lb', '#5 Flo F. 2 lb']);
+    ['🥇 Ann A. Grade 9 · Maple 10 LBS', '🥈 Bo B. Grade 9 · Maple 7 LBS', '🥈 Cy C. Grade 9 · Birch 7 LBS',
+     '4 Ed E. Grade 10 · Cedar 5 LBS', '5 Flo F. Grade 10 · Cedar 2 LBS']);
   const text = await page.locator('body').innerText();
   for (const p of roster) assert.equal(text.includes(p.name), false, 'no full name: ' + p.name);
   assert.equal(text.includes('Pat T.'), false, 'faculty stay off the student board');
@@ -304,7 +306,7 @@ test('hallway screen: a big tie shows 8 rows and "+ N more tied", and still fits
   const savedGifts = donations.splice(0, donations.length, ...many.map(p => G(p.id, 1, -1)));
   try {
     const { page, context } = await openTv();
-    assert.equal(await page.locator('#tv-students li:not(.more)').count(), 8);
+    assert.equal(await page.locator('#tv-students li.tv-row').count(), 8);
     assert.equal(await page.locator('#tv-students li.more').textContent(), '+ 12 more tied at #1');
     assert.equal(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight), true);
     await context.close();

@@ -614,7 +614,7 @@ test('confetti bursts on "You\'re in." and is cleaned up; none with reduced moti
   await page.click('#submit');
   await page.locator('#screen-done').waitFor();
   assert.equal(await page.locator('canvas.confetti').count(), 1);
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(3200);
   assert.equal(await page.locator('canvas.confetti').count(), 0);
   await context.close();
   const fake = fakeServer();

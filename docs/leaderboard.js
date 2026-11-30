@@ -467,12 +467,14 @@
     return Math.round((Date.UTC(+b[0], b[1] - 1, +b[2]) - Date.UTC(+a[0], a[1] - 1, +a[2])) / 86400000);
   }
 
-  function tvList(id, rows, label) {
+  // One hallway column: white row cards like the mockup's, with a medal for
+  // 1 to 3 and a round badge from 4 on, a meta line, and the pounds.
+  function tvList(id, rows, label, meta) {
     var list = $(id);
     list.innerHTML = '';
     if (!rows.length) {
       var empty = document.createElement('li');
-      empty.className = 'muted';
+      empty.className = 'empty';
       empty.textContent = 'Nobody yet.';
       list.appendChild(empty);
     }
@@ -480,10 +482,15 @@
     var hidden = rows.slice(TV_MAX_ROWS);
     rows.slice(0, TV_MAX_ROWS).forEach(function (r) {
       var li = document.createElement('li');
-      li.innerHTML = '<span class="rank"></span><span class="name"></span><span class="lb"></span>';
-      li.querySelector('.rank').textContent = medal(r.rank);
+      li.className = 'tv-row' + (r.rank === 1 ? ' first' : '');
+      li.innerHTML = '<span class="badge"></span><span class="who"><span class="name"></span><span class="meta"></span></span>' +
+        '<span class="count"><span class="lb"></span><span class="unit">lbs</span></span>';
+      var badge = li.querySelector('.badge');
+      badge.textContent = r.rank <= 3 ? medal(r.rank) : r.rank;
+      if (r.rank <= 3) badge.classList.add('medal');
       li.querySelector('.name').textContent = label(r);
-      li.querySelector('.lb').textContent = fmt(r.lb) + ' lb';
+      li.querySelector('.meta').textContent = meta(r);
+      li.querySelector('.lb').textContent = fmt(r.lb);
       list.appendChild(li);
     });
     if (hidden.length) {
@@ -504,9 +511,13 @@
     // Short boards (decision 21): all grades, the top 5 advisories and the top 5
     // students, with everyone tied at #5 included. Names follow the switch.
     var top5 = function (rows) { return rows.filter(function (r) { return r.total > 0 && r.rank <= 5; }); };
-    tvList('tv-grades', data.grades.filter(function (g) { return g.total > 0; }), function (g) { return 'Grade ' + g.name; });
-    tvList('tv-advisories', top5(data.advisories), function (a) { return a.name; });
-    tvList('tv-students', top5(data.topStudents), function (s) { return s.name; });
+    var people = function (n) { return n + (n === 1 ? ' student' : ' students'); };
+    tvList('tv-students', top5(data.topStudents), function (s) { return s.name; },
+      function (s) { return 'Grade ' + s.grade + ' · ' + s.advisory; });
+    tvList('tv-advisories', top5(data.advisories), function (a) { return a.name; },
+      function (a) { return 'Grade ' + a.grade + ' · ' + people(a.size); });
+    tvList('tv-grades', data.grades.filter(function (g) { return g.total > 0; }), function (g) { return 'Grade ' + g.name; },
+      function (g) { return people(g.size); });
 
     // A screenshot with no date makes people doubt the number.
     var today = todayKey();
