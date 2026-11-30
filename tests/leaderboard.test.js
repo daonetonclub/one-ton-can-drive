@@ -156,3 +156,10 @@ test('a contest whose end date is before its start date is skipped', () => {
   const out = S.buildLeaderboard(donations, roster, config, [typo, ok], '2027-02-01').contests;
   assert.deepEqual(out.map(c => [c.name, c.status]), [['Fine', 'running']]);
 });
+
+test('the launch date people see falls back to the start date', () => {
+  assert.equal(lb.launchDay, '2027-01-19');
+  const withLaunch = S.buildLeaderboard(donations, roster, Object.assign({}, config, { launchDay: '2027-01-25' }), [], TODAY);
+  assert.equal(withLaunch.launchDay, '2027-01-25');
+  assert.equal(withLaunch.startDay, '2027-01-19', 'accepting donations still follows start_date');
+});

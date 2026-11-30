@@ -49,13 +49,20 @@
   }
 
   // "Nov 8 · day 2 of 118", or when the drive starts or ended.
+  // The start people see (Config launch_date), which can differ from the
+  // start_date that accepts donations while the club is still practising.
+  function launch() { return data.launchDay || data.startDay; }
+
   function dayStamp() {
     var today = todayKey();
-    if (data.startDay && today < data.startDay) return 'Starts ' + longDate(data.startDay);
+    if (launch() && today < launch()) {
+      var left = daysFrom(today, launch());
+      return 'Starts ' + longDate(launch()) + ' · ' + left + (left === 1 ? ' day to go' : ' days to go');
+    }
     if (data.endDay && today > data.endDay) return 'Final total · ended ' + longDate(data.endDay);
     var text = longDate(today);
-    if (data.startDay && data.endDay) {
-      text += ' · day ' + (daysFrom(data.startDay, today) + 1) + ' of ' + (daysFrom(data.startDay, data.endDay) + 1);
+    if (launch() && data.endDay) {
+      text += ' · day ' + (daysFrom(launch(), today) + 1) + ' of ' + (daysFrom(launch(), data.endDay) + 1);
     }
     return text;
   }
@@ -89,15 +96,15 @@
     var today = todayKey();
     var pace = $('pace');
     pace.classList.remove('behind');
-    if (data.startDay && today < data.startDay) {
-      pace.textContent = 'The drive starts ' + longDate(data.startDay) + '.';
+    if (launch() && today < launch()) {
+      pace.textContent = 'The drive starts ' + longDate(launch()) + '.';
     } else if (data.totalLb >= goal) {
       pace.textContent = 'We hit the ton!';
     } else {
       var text = fmt(data.pace.neededPerDay) + ' lb a day from here reaches ' + fmt(goal) + ' lb by ' +
         longDate(data.endDay) + '.';
       // On the first day there is no "yesterday" yet.
-      if (!data.startDay || dayBefore(today) >= data.startDay) {
+      if (!launch() || dayBefore(today) >= launch()) {
         text += ' Yesterday the school brought in ' + fmt(data.pace.yesterdayLb) + ' lb.';
         if (data.pace.behind) pace.classList.add('behind');
       }
@@ -526,14 +533,14 @@
     // A screenshot with no date makes people doubt the number.
     var today = todayKey();
     var stamp;
-    if (data.startDay && today < data.startDay) {
-      stamp = 'The drive starts ' + longDate(data.startDay) + '.';
+    if (launch() && today < launch()) {
+      stamp = 'The drive starts ' + longDate(launch()) + '.';
     } else if (data.endDay && today > data.endDay) {
       stamp = 'Final total. The drive ended ' + longDate(data.endDay) + '.';
     } else {
       stamp = 'Standings as of ' + longDate(today);
-      if (data.startDay && data.endDay) {
-        stamp += ', day ' + (daysFrom(data.startDay, today) + 1) + ' of ' + (daysFrom(data.startDay, data.endDay) + 1);
+      if (launch() && data.endDay) {
+        stamp += ', day ' + (daysFrom(launch(), today) + 1) + ' of ' + (daysFrom(launch(), data.endDay) + 1);
       }
     }
     $('tv-stamp').textContent = stamp;

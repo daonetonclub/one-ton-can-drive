@@ -218,6 +218,8 @@ function buildLeaderboard(donations, roster, config, contests, today) {
     bins: parseBins(config.binLocations),
     foodBank: config.foodBank || '',
     startDay: config.startDay,
+    // What people read: the announced start. Donations still follow startDay.
+    launchDay: config.launchDay || config.startDay,
     endDay: config.endDay,
     totalLb: lb(school.tonCans),
     facultyLb: lb(school.faculty),

@@ -13,8 +13,9 @@
   window.ONE_TON.call({ action: 'leaderboard' })
     .then(function (data) {
       if (!data.ok) return;
-      if (data.startDay && data.endDay) {
-        $('eyebrow').textContent = 'Durham Academy · ' + shortDate(data.startDay) + ' to ' + shortDate(data.endDay);
+      var start = data.launchDay || data.startDay;   // the announced start, not the practice one
+      if (start && data.endDay) {
+        $('eyebrow').textContent = 'Durham Academy · ' + shortDate(start) + ' to ' + shortDate(data.endDay);
       }
       var running = (data.contests || []).filter(function (c) { return c.status === 'running'; }).length;
       $('tagline').textContent = 'One school. One goal. One ton of cans. ' + (running

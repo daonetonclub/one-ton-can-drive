@@ -487,3 +487,47 @@ test('"Not on the list?" offers Copy and Open in Outlook', async () => {
   assert.match(await page.getAttribute('#contact-mailto', 'href'), /subject=I'm%20not%20on%20the%20One%20Ton%20list|subject=I%27m%20not/);
   await context.close();
 });
+
+test('the I teach here button is a white card like the grade buttons', async () => {
+  const fake = fakeServer();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route('https://script.google.com/**', async route => {
+    const q = Object.fromEntries(new URL(route.request().url()).searchParams);
+    if (q.action === 'roster') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, people: ROSTER }) });
+    return fake.handle(route);
+  });
+  await page.goto(base + 'donate.html');
+  await page.locator('#screen-grade').waitFor();
+  const style = await page.locator('.faculty-link').evaluate(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).borderTopStyle]);
+  assert.deepEqual(style, ['rgb(255, 255, 255)', 'solid']);
+  await context.close();
+});
+
+test('every page has the can icon', async () => {
+  for (const file of ['index.html', 'donate.html', 'leaderboard.html', 'how.html']) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.route('https://script.google.com/**', r => r.abort());
+    await page.goto(base + file);
+    assert.match(await page.getAttribute('link[rel=icon]', 'href'), /^favicon\.svg/, file);
+    await context.close();
+  }
+  assert.ok(fs.existsSync(path.join(DOCS, 'favicon.svg')) && fs.existsSync(path.join(DOCS, 'apple-touch-icon.png')));
+});
+
+test('the home page shows the announced launch date, not the practice start', async () => {
+  const fake = fakeServer({ startDay: '2026-11-07', endDay: '2027-03-04' });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route('https://script.google.com/**', async route => {
+    const q = Object.fromEntries(new URL(route.request().url()).searchParams);
+    if (q.action === 'leaderboard') return route.fulfill({ contentType: 'application/json',
+      body: JSON.stringify({ ok: true, startDay: '2026-11-07', launchDay: '2027-01-19', endDay: '2027-03-04', contests: [] }) });
+    return fake.handle(route);
+  });
+  await page.goto(base);
+  await page.locator('#eyebrow', { hasText: 'Jan 19' }).waitFor();
+  assert.equal(await page.locator('#eyebrow').textContent(), 'Durham Academy · Jan 19 to Mar 4');
+  await context.close();
+});

@@ -406,3 +406,22 @@ test('with nothing logged, nobody gets a medal or a place', async () => {
     donations.splice(0, 0, ...saved);
   }
 });
+
+test('before launch the subtitle counts down to the announced start', async () => {
+  const { page, context } = await open({ startDay: day(-20) });
+  // Same data, but with an announced launch in 10 days.
+  await page.route('https://script.google.com/**', r => {
+    const q = Object.fromEntries(new URL(r.request().url()).searchParams);
+    const body = answer(q, { startDay: day(-20) });
+    if (q.action === 'leaderboard') body.launchDay = day(10);
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+  });
+  await page.reload();
+  await page.locator('#board').waitFor();
+  assert.match(await page.locator('#lb-date').textContent(), /^Starts [A-Z][a-z]{2} \d{1,2} · 10 days to go$/);
+  assert.match(await page.locator('#pace').textContent(), /^The drive starts /);
+  await page.getByRole('tab', { name: 'Find me' }).click();
+  assert.equal(await page.locator('#findme-input').evaluate(e => getComputedStyle(e).borderTopLeftRadius), '999px');
+  assert.equal(await page.locator('.fm-title').textContent(), 'Find yourself');
+  await context.close();
+});

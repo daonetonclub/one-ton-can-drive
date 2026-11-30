@@ -62,6 +62,7 @@ function readConfig() {
   });
   return {
     startDay: asDay(config.start_date),
+    launchDay: asDay(config.launch_date),
     endDay: asDay(config.end_date),
     goalLb: Number(config.goal_lb) || 0,
     milestones: String(config.milestones || '').split(',')

@@ -156,10 +156,11 @@ p { margin: 0 0 8px; }
 .grade-btn .num { font-family: 'Fraunces', serif; font-size: 40px; font-weight: 600; color: var(--cav); line-height: 1; }
 .grade-btn .lbl { font-size: 13px; color: var(--ink-muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
 .faculty-link {
-  display: block; width: 100%; margin-top: 18px; padding: 12px; background: none;
-  border: 1.5px dashed var(--border); border-radius: 10px; color: var(--ink-muted); font-size: 13.5px;
+  display: block; width: 100%; margin-top: 14px; padding: 16px; background: white;
+  border: 1.5px solid var(--border); border-radius: 12px; box-shadow: var(--shadow);
+  color: var(--ink-soft); font-size: 15px; font-weight: 500; transition: all 0.12s;
 }
-.faculty-link:hover { border-color: var(--cav); color: var(--cav); }
+.faculty-link:hover { border-color: var(--cav); color: var(--cav); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
 
 .search-box {
   width: 100%; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px;
@@ -402,3 +403,11 @@ body.tv main { max-width: none; min-height: 100vh; display: flex; align-items: c
 .contact-address { font-weight: 600; font-size: 16px; margin: 0 0 12px; word-break: break-all; }
 .contact-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .btn-ghost-solid { flex: 1; min-width: 130px; padding: 11px 12px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--cream); color: var(--cav); font-weight: 600; font-size: 14px; text-decoration: none; text-align: center; }
+
+/* ---- Find me search card ---- */
+.find-me { background: white; border: 1.5px solid var(--border); border-radius: 14px; padding: 18px 20px 16px; box-shadow: var(--shadow); }
+.find-me .fm-title { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--cav); margin: 0; }
+.find-me .fm-sub { font-size: 13px; color: var(--ink-muted); margin: 2px 0 12px; }
+.search-box.pill { border-radius: 999px; padding: 13px 20px; margin-bottom: 0; background: white; }
+.find-me .rows { margin-top: 12px; }
+.find-me .rows:empty { display: none; }
