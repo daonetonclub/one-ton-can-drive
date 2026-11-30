@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The One Ton Can Drive</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261130g">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261130g">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261130i">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261130i">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261130g">
+<link rel="stylesheet" href="style.css?v=20261130i">
 </head>
 <body>
 <nav class="site-nav">
@@ -29,6 +29,18 @@
     <p id="tagline">One school. One goal. One ton of cans.</p>
   </section>
 
+  <a class="mini-tracker ton-tracker" id="mini" href="leaderboard.html" hidden>
+    <div class="ton-head">
+      <span class="ton-title">The <span class="gold">One Ton</span> Tracker</span>
+      <span class="ton-figures" id="mini-figures"></span>
+    </div>
+    <div class="ton-track-wrap">
+      <div class="ton-bar" id="mini-bar"><div class="ton-fill" id="mini-fill"></div></div>
+      <div class="ton-ticks" id="mini-marks"></div>
+    </div>
+    <p class="ton-pct" id="mini-pct"></p>
+  </a>
+
   <div class="landing-cards">
     <a class="landing-card card-donate" href="donate.html">
       <span class="icon">🥫</span>
@@ -45,7 +57,8 @@
   <a class="howto-link" href="how.html">New here? How the drive works →</a>
 </main>
 
-<script src="config.js?v=20261130g"></script>
-<script src="home.js?v=20261130g"></script>
+<script src="config.js?v=20261130i"></script>
+<script src="tracker.js?v=20261130i"></script>
+<script src="home.js?v=20261130i"></script>
 </body>
 </html>

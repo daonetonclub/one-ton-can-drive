@@ -11,6 +11,7 @@
   var TV_MAX_ROWS = 8;
 
   var data = null;
+  var trackerDrawn = false;
   var tab = 'grades';
   var route = [];       // drill-down path, e.g. [{ grade: 9 }, { advisory: 'Maple' }]
 
@@ -75,23 +76,11 @@
     $('goal').textContent = fmt(data.totalLb) + ' lbs of ' + fmt(goal) + ' lbs';
     $('lb-date').textContent = dayStamp();
 
-    // The bar keeps going past the goal: the scale grows to fit the total.
-    var scale = Math.max(goal, data.totalLb);
-    $('bar-fill').style.width = (100 * data.totalLb / scale) + '%';
-    $('bar').classList.toggle('over', data.totalLb > goal);
-    var marks = $('marks');
-    marks.innerHTML = '';
-    (data.milestones || []).forEach(function (m) {
-      var tick = document.createElement('span');
-      tick.className = 'ton-tick' + (data.totalLb >= m ? ' reached' : '');
-      tick.style.left = (100 * m / scale) + '%';
-      tick.innerHTML = '<span class="mark"></span><span class="lab"></span>';
-      tick.querySelector('.lab').textContent = fmt(m);
-      marks.appendChild(tick);
-    });
-    var next = (data.milestones || []).filter(function (m) { return m > data.totalLb; })[0];
-    $('pct').textContent = Math.floor(100 * data.totalLb / goal) + '% to the ton' +
-      (next ? ' · next milestone ' + fmt(next) + ' lb' : '');
+    // Shared with the home page and hallway screen (docs/tracker.js). The bar
+    // grows from empty on the first draw only, not on the 2-minute refreshes.
+    window.ONE_TON.drawTracker({ bar: $('bar'), fill: $('bar-fill'), ticks: $('marks'), pct: $('pct') },
+      data, { animate: !trackerDrawn });
+    trackerDrawn = true;
 
     var today = todayKey();
     var pace = $('pace');
@@ -508,20 +497,9 @@
 
   function drawTv() {
     var goal = data.goalLb || 1;
-    $('tv-total').textContent = fmt(data.totalLb) + ' lb';
-    $('tv-goal').textContent = 'of ' + fmt(goal) + ' lb, one ton of food';
-    var scale = Math.max(goal, data.totalLb);
-    $('tv-fill').style.width = (100 * data.totalLb / scale) + '%';
-    $('tv-bar').classList.toggle('over', data.totalLb > goal);
-    var marks = $('tv-marks');
-    marks.innerHTML = '';
-    (data.milestones || []).forEach(function (m) {
-      var tick = document.createElement('span');
-      tick.className = 'mark' + (data.totalLb >= m ? ' reached' : '');
-      tick.style.left = (100 * m / scale) + '%';
-      tick.textContent = fmt(m);
-      marks.appendChild(tick);
-    });
+    $('tv-total').textContent = fmt(data.totalLb);
+    $('tv-goal').textContent = fmt(data.totalLb) + ' lbs of ' + fmt(goal) + ' lbs';
+    window.ONE_TON.drawTracker({ bar: $('tv-bar'), fill: $('tv-fill'), ticks: $('tv-marks'), pct: $('tv-pct') }, data);
 
     // Short boards (decision 21): all grades, the top 5 advisories and the top 5
     // students, with everyone tied at #5 included. Names follow the switch.

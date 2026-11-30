@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Leaderboard · The One Ton Can Drive</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261130g">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261130g">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261130i">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261130i">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261130g">
+<link rel="stylesheet" href="style.css?v=20261130i">
 </head>
 <body>
 <nav class="site-nav">
@@ -30,17 +30,29 @@
   </div>
 
   <section id="tv" hidden>
-    <p class="tv-title">The One Ton Can Drive</p>
-    <p class="tv-total" id="tv-total"></p>
-    <p class="tv-goal" id="tv-goal"></p>
-    <div class="bar tv-bar" id="tv-bar"><div class="bar-fill" id="tv-fill"></div></div>
-    <div class="bar-marks tv-marks" id="tv-marks"></div>
-    <div class="tv-boards">
-      <div><h3>Grades</h3><ol class="tv-list" id="tv-grades"></ol></div>
-      <div><h3>Top advisories</h3><ol class="tv-list" id="tv-advisories"></ol></div>
-      <div><h3>Top students</h3><ol class="tv-list" id="tv-students"></ol></div>
+    <div class="tv-head">
+      <p class="tv-title">The One Ton <em>Can Drive</em></p>
+      <p class="tv-stamp" id="tv-stamp"></p>
     </div>
-    <p class="tv-stamp" id="tv-stamp"></p>
+    <div class="tv-top">
+      <div class="tv-total-card"><div class="num" id="tv-total"></div><div class="lbl">lbs donated</div></div>
+      <div class="tv-tracker">
+        <div class="ton-head">
+          <span class="ton-title">The <span class="gold">One Ton</span> Tracker</span>
+          <span class="ton-figures" id="tv-goal"></span>
+        </div>
+        <div class="ton-track-wrap">
+          <div class="ton-bar" id="tv-bar"><div class="ton-fill" id="tv-fill"></div></div>
+          <div class="ton-ticks" id="tv-marks"></div>
+        </div>
+        <p class="ton-pct" id="tv-pct"></p>
+      </div>
+    </div>
+    <div class="tv-boards">
+      <div class="tv-card"><h3>Grades</h3><ol class="tv-list" id="tv-grades"></ol></div>
+      <div class="tv-card"><h3>Top advisories</h3><ol class="tv-list" id="tv-advisories"></ol></div>
+      <div class="tv-card"><h3>Top students</h3><ol class="tv-list" id="tv-students"></ol></div>
+    </div>
   </section>
 
   <div id="board" hidden>
@@ -101,7 +113,8 @@
   </div>
 </main>
 
-<script src="config.js?v=20261130g"></script>
-<script src="leaderboard.js?v=20261130g"></script>
+<script src="config.js?v=20261130i"></script>
+<script src="tracker.js?v=20261130i"></script>
+<script src="leaderboard.js?v=20261130i"></script>
 </body>
 </html>

@@ -588,3 +588,44 @@ test('the home page remembers the dates, so they show at once next time', async 
   assert.equal(bg, 'rgb(255, 255, 255)');
   await context.close();
 });
+
+test('home mini tracker: pounds, bar, countdown before launch; opens the leaderboard', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const later = new Date(); later.setDate(later.getDate() + 10);
+  const launch = later.getFullYear() + '-' + String(later.getMonth() + 1).padStart(2, '0') + '-' + String(later.getDate()).padStart(2, '0');
+  await page.route('https://script.google.com/**', r => r.fulfill({ contentType: 'application/json',
+    body: JSON.stringify({ ok: true, startDay: '2026-11-07', launchDay: launch, endDay: '2027-03-04', totalLb: 1240, goalLb: 2000,
+                           milestones: [500, 1000, 1500, 2000], contests: [] }) }));
+  await page.goto(base);
+  await page.locator('#mini:not([hidden])').waitFor();
+  assert.equal(await page.locator('#mini-figures').textContent(), '1,240 lbs of 2,000 lbs');
+  assert.match(await page.locator('#mini-pct').textContent(), /^Starts [A-Z][a-z]{2} \d{1,2} · 10 days to go$/);
+  assert.equal(await page.locator('#mini-marks .ton-tick').count(), 4);
+  assert.equal(await page.getAttribute('#mini', 'href'), 'leaderboard.html');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  await context.close();
+});
+
+test('confetti bursts on "You\'re in." and is cleaned up; none with reduced motion', async () => {
+  let { page, context } = await open();
+  await pickAvery(page);
+  await page.fill('#cans', '2');
+  await page.click('#submit');
+  await page.locator('#screen-done').waitFor();
+  assert.equal(await page.locator('canvas.confetti').count(), 1);
+  await page.waitForTimeout(2000);
+  assert.equal(await page.locator('canvas.confetti').count(), 0);
+  await context.close();
+  const fake = fakeServer();
+  const ctx2 = await browser.newContext({ reducedMotion: 'reduce' });
+  const p2 = await ctx2.newPage();
+  await p2.route('https://script.google.com/**', fake.handle);
+  await p2.goto(base + 'donate.html');
+  await pickAvery(p2);
+  await p2.fill('#cans', '2');
+  await p2.click('#submit');
+  await p2.locator('#screen-done').waitFor();
+  assert.equal(await p2.locator('canvas.confetti').count(), 0);
+  await ctx2.close();
+});

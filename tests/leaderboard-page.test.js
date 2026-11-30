@@ -265,7 +265,8 @@ const tvRows = (page, id) => page.locator('#' + id + ' li').allInnerTexts()
 test('hallway screen: big number, date stamp with day count, and short boards (decision 21)', async () => {
   // Started 5 days ago (today is day 6), ends in 30 days (36 days in all).
   const { page, context } = await openTv();
-  assert.equal(await page.locator('#tv-total').textContent(), '43 lb');
+  assert.equal(await page.locator('#tv-total').textContent(), '43');
+  assert.equal(await page.locator('#tv-pct').textContent(), '2% to the ton · next milestone 500 lb');
   assert.match(await page.locator('#tv-stamp').textContent(), /^Standings as of [A-Z][a-z]{2} \d{1,2}, day 6 of 36$/);
   assert.deepEqual(await tvRows(page, 'tv-grades'), ['🥇 Grade 9 24 lb', '🥈 Grade 10 7 lb']);
   assert.deepEqual(await tvRows(page, 'tv-advisories'), ['🥇 Maple 17 lb', '🥈 Birch 7 lb', '🥈 Cedar 7 lb']);
@@ -424,4 +425,20 @@ test('before launch the subtitle counts down to the announced start', async () =
   assert.equal(await page.locator('#findme-input').evaluate(e => getComputedStyle(e).borderTopLeftRadius), '999px');
   assert.equal(await page.locator('.fm-title').textContent(), 'Find yourself');
   await context.close();
+});
+
+test('the tracker bar grows to the right width (and is set at once with reduced motion)', async () => {
+  let { page, context } = await open();
+  await page.waitForTimeout(1200);
+  const width = await page.locator('#bar-fill').evaluate(e => e.style.width);
+  assert.equal(parseFloat(width).toFixed(2), (100 * 43 / 2000).toFixed(2));
+  await context.close();
+  const ctx2 = await browser.newContext({ reducedMotion: 'reduce' });
+  const p2 = await ctx2.newPage();
+  await p2.route('https://script.google.com/**', r => r.fulfill({ contentType: 'application/json',
+    body: JSON.stringify(answer(Object.fromEntries(new URL(r.request().url()).searchParams), {})) }));
+  await p2.goto(base + 'leaderboard.html');
+  await p2.locator('#board').waitFor();
+  assert.equal(parseFloat(await p2.locator('#bar-fill').evaluate(e => e.style.width)).toFixed(2), (100 * 43 / 2000).toFixed(2));
+  await ctx2.close();
 });
