@@ -173,6 +173,13 @@ function addDays(day, n) {
 
 // Bin locations from the Config cell: one bin per line, with an optional
 // detail after " - ". Blank lines are ignored.
+// The "Most wanted cans" list on How it works: one line per item from the
+// Config cell wanted_cans, blank lines dropped, at most 12.
+function parseLines(text) {
+  return String(text || '').split(/\r?\n/).map(function (line) { return line.trim(); })
+    .filter(function (line) { return line; }).slice(0, 12);
+}
+
 function parseBins(text) {
   return String(text || '').split(/\r?\n/).map(function (line) { return line.trim(); })
     .filter(function (line) { return line; })
@@ -216,6 +223,7 @@ function buildLeaderboard(donations, roster, config, contests, today) {
     poundsPerCan: config.poundsPerCan,
     milestones: config.milestones,
     bins: parseBins(config.binLocations),
+    wantedCans: parseLines(config.wantedCans),
     foodBank: config.foodBank || '',
     foodBankUrl: /^https:\/\/[^\s]+$/.test(config.foodBankUrl || '') ? config.foodBankUrl : '',
     startDay: config.startDay,
@@ -295,5 +303,5 @@ if (typeof module !== 'undefined') {
   module.exports = { assignRanks: assignRanks, standings: standings, topWithTies: topWithTies,
     moveUp: moveUp, countPassed: countPassed, displayName: displayName, pace: pace,
     perStudent: perStudent, daysBetween: daysBetween, findRow: findRow, addDays: addDays,
-    buildLeaderboard: buildLeaderboard, personReport: personReport, parseBins: parseBins };
+    buildLeaderboard: buildLeaderboard, personReport: personReport, parseBins: parseBins, parseLines: parseLines };
 }

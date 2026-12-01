@@ -145,6 +145,8 @@ test('bins come from the Config cell, one per line, with an optional detail', ()
     { place: 'Cafeteria', detail: 'near the doors - left side' }
   ]);
   assert.deepEqual(S.parseBins(''), []);
+  assert.deepEqual(S.parseLines('Tuna or chicken\n\n  No glass  \r\n'), ['Tuna or chicken', 'No glass']);
+  assert.deepEqual(S.parseLines(undefined), []);
   const withBins = S.buildLeaderboard(donations, roster, Object.assign({}, config, { binLocations: 'Gym lobby', foodBank: 'Test Food Bank' }), [], TODAY);
   assert.deepEqual([withBins.bins, withBins.foodBank], [[{ place: 'Gym lobby', detail: '' }], 'Test Food Bank']);
   assert.deepEqual([lb.bins, lb.foodBank], [[], '']);

@@ -1,4 +1,4 @@
-// How it works: fills in the bins and the food bank from the Config tab.
+// How it works: fills in the bins, the food bank and the most wanted cans from the Config tab.
 // The page keeps its "coming soon" text if they aren't set or the server never answers.
 
 (function () {
@@ -18,12 +18,18 @@
   var STORE_KEY = 'oneTon.how';
   var foodBox = $('food-bank'), binBox = $('bin-list');
   var placeholderFood = foodBox.innerHTML, placeholderBins = binBox.innerHTML;
-  var boxes = [foodBox.parentNode, binBox];
+  var boxes = [foodBox.parentNode, binBox, $('wanted')];
 
   function reveal() { boxes.forEach(function (b) { b.classList.remove('pending'); }); }
 
-  // v: { foodBank, foodBankUrl, bins }
+  // v: { foodBank, foodBankUrl, bins, wanted }
   function draw(v) {
+    var wanted = v.wanted || [];
+    $('wanted').hidden = !wanted.length;
+    $('wanted-intro').textContent = 'All cans are welcome. These help ' + (v.foodBank || 'the food bank') + ' the most:';
+    $('wanted-list').innerHTML = '';
+    wanted.forEach(function (w) { $('wanted-list').appendChild(el('li', '', w)); });
+
     if (v.foodBank) {
       foodBox.innerHTML = '';
       foodBox.appendChild(el('strong', '', 'Where it goes: '));
@@ -58,7 +64,7 @@
   window.ONE_TON.call({ action: 'leaderboard' })
     .then(function (data) {
       if (!data.ok) return;
-      var v = { foodBank: data.foodBank || '', foodBankUrl: data.foodBankUrl || '', bins: data.bins || [] };
+      var v = { foodBank: data.foodBank || '', foodBankUrl: data.foodBankUrl || '', bins: data.bins || [], wanted: data.wantedCans || [] };
       if (!saved || JSON.stringify(saved) !== JSON.stringify(v)) draw(v);
       try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); } catch (e) { /* private mode */ }
     })

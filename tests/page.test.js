@@ -565,6 +565,22 @@ test('How it works on a first visit: no "coming soon" flash before the answer', 
   await context.close();
 });
 
+test('How it works: the most wanted cans come from the Sheet, and hide when blank', async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route('https://script.google.com/**', route => route.fulfill({ contentType: 'application/json',
+    body: JSON.stringify({ ok: true, foodBank: 'Test Food Bank', bins: [], wantedCans: ['Tuna or chicken', 'No glass'], contests: [] }) }));
+  await page.goto(base + 'how.html');
+  await page.locator('#wanted-list li').first().waitFor();
+  assert.equal(await page.locator('#wanted-intro').textContent(), 'All cans are welcome. These help Test Food Bank the most:');
+  assert.deepEqual(await page.locator('#wanted-list li').allTextContents(), ['Tuna or chicken', 'No glass']);
+  await context.close();
+  const { page: p2, context: c2 } = await openHow();
+  await p2.waitForTimeout(300);
+  assert.equal(await p2.locator('#wanted').isVisible(), false);
+  await c2.close();
+});
+
 test('How it works mentions gift cards for prizes', async () => {
   const context = await browser.newContext();
   const page = await context.newPage();

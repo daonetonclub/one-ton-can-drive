@@ -73,7 +73,8 @@ function readConfig() {
     firstEmail: config.first_email === true || String(config.first_email).toUpperCase() === 'TRUE',
     binLocations: String(config.bin_locations || ''),
     foodBank: String(config.food_bank || '').trim(),
-    foodBankUrl: String(config.food_bank_url || '').trim()
+    foodBankUrl: String(config.food_bank_url || '').trim(),
+    wantedCans: String(config.wanted_cans || '')
   };
 }
 
