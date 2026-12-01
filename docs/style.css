@@ -120,6 +120,9 @@ p { margin: 0 0 8px; }
 .howto-link:hover { border-color: var(--cav); color: var(--cav); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
 .landing-hero .eyebrow { transition: opacity 0.4s; }
 .landing-hero .eyebrow.pending { opacity: 0; }
+/* How it works: the food bank and bins fade in once known, so nothing jumps */
+.box-note, #bin-list { transition: opacity 0.4s; }
+.box-note.pending, #bin-list.pending { opacity: 0; }
 .howto-steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
 .howto-step { background: white; border: 1.5px solid var(--border); border-radius: 12px; padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start; box-shadow: var(--shadow); }
 .howto-step .n { width: 34px; height: 34px; border-radius: 50%; background: var(--cav); color: white; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-weight: 600; flex-shrink: 0; }

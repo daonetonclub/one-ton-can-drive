@@ -532,6 +532,39 @@ test('the home page shows the announced launch date, not the practice start', as
   await context.close();
 });
 
+test('How it works remembers the bins and food bank, so they show at once next time', async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  let hang = false;
+  await page.route('https://script.google.com/**', route => {
+    if (hang) return;                         // the server never answers on the second visit
+    return route.fulfill({ contentType: 'application/json',
+      body: JSON.stringify({ ok: true, foodBank: 'Test Food Bank', bins: [{ place: 'Gym lobby', detail: '' }], contests: [] }) });
+  });
+  await page.goto(base + 'how.html');
+  await page.locator('.bin-row').first().waitFor();
+  hang = true;
+  await page.goto(base + 'how.html');
+  assert.deepEqual(await page.locator('.bin-row .place').allTextContents(), ['Gym lobby']);
+  assert.match(await page.locator('#food-bank').textContent(), /Test Food Bank/);
+  assert.equal(await page.locator('#bin-list').evaluate(e => e.classList.contains('pending')), false, 'shown, not faded out');
+  await context.close();
+});
+
+test('How it works on a first visit: no "coming soon" flash before the answer', async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  let answer;
+  await page.route('https://script.google.com/**', route => { answer = route; });
+  await page.goto(base + 'how.html');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('#bin-list').evaluate(e => e.classList.contains('pending')), true, 'hidden while waiting');
+  await answer.fulfill({ contentType: 'application/json',
+    body: JSON.stringify({ ok: true, foodBank: 'Test Food Bank', bins: [{ place: 'Gym lobby', detail: '' }], contests: [] }) });
+  await page.locator('#bin-list:not(.pending) .bin-row').waitFor();
+  await context.close();
+});
+
 test('How it works mentions gift cards for prizes', async () => {
   const context = await browser.newContext();
   const page = await context.newPage();
