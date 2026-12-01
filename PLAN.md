@@ -2,7 +2,7 @@
 
 This file is the source of truth for what we are building, and the living version of the spec. It wins over the original spec PDF and the mockup, which are kept unchanged for reference. Decisions and their reasons are in `DECISIONS.md`. Every change to the plan is logged with a date in "What changed" at the bottom.
 
-**Status (27 November 2026):** Phases 1 to 4 done, apart from the two extras waiting on the school (first-donation email, "Give money" page). The site was redesigned to match the v36 mockup. Phase 5 in progress: the real roster (459 students, 40 advisories) and 84 faculty and staff (names only) are loaded, the QR sign is printed and scans; practice runs are next. Live: home https://daonetonclub.github.io/one-ton-can-drive/, donate (the QR address) .../donate.html, leaderboard .../leaderboard.html, How it works .../how.html, hallway screen .../leaderboard.html?tv=1.
+**Status (1 December 2026):** Phases 1 to 4 done, apart from the first-donation email (waiting on the technology office). The "Give money" page was dropped (decision 32). The site was redesigned to match the v36 mockup, and the home page, done screen, leaderboard and hallway screen got their finishing touches (mini tracker, confetti, growing tracker bar, hallway screen in the mockup's layout). Phase 5 in progress: the real roster (459 students, 40 advisories) and 84 faculty and staff (names only) are loaded, the QR sign is printed and scans, and Ben has done his own test run; the practice runs with the club are next. The public board shows 0 lbs until real donations start. Live: home https://daonetonclub.github.io/one-ton-can-drive/, donate (the QR address) .../donate.html, leaderboard .../leaderboard.html, How it works .../how.html, hallway screen .../leaderboard.html?tv=1.
 
 ## 1. The Google Sheet
 
@@ -10,7 +10,7 @@ Private. Owned by the club Google account. Only club organizers can open it. The
 
 ### Roster tab
 
-Now holds the real Upper School list: 459 students from the registrar's export (S001 to S459 in last-name order) and 84 faculty and staff by name only (F001 to F084, no email). Loaded with `importRoster` and `importFaculty` from `_import_registrar_2026-11-10` and `_import_faculty` tabs, which stay in the private Sheet. The fake test rows are in `_archive_test_*` tabs (never deleted).
+Now holds the real Upper School list: 459 students from the registrar's export (S001 to S459 in last-name order) and 84 faculty and staff by name only (F001 to F084, no email). Loaded with `importRoster` and `importFaculty` from `_import_registrar_2026-11-10` and `_import_faculty` tabs, which stay in the private Sheet. The fake test rows were first moved to `_archive_test_*` tabs; on 30 November Ben removed those tabs and all practice donations himself, so the Sheet holds real people only.
 
 One row per person who can donate.
 
@@ -51,7 +51,8 @@ Settings changed without touching code.
 
 | Setting | Starting value |
 |---|---|
-| Start date | 19 January 2027. **While building, set to the day setup ran (7 November 2026) so test donations are accepted. Change to 19 January 2027 in Phase 6.** |
+| Launch date | `launch_date`: 19 January 2027. What the site shows: the home date pill, "Starts Jan 19 · N days to go", the day count, the pace line and the hallway screen (decision 33). |
+| Start date | `start_date`: when donations start being accepted. 19 January 2027. **While building, set to the day setup ran (7 November 2026) so test donations are accepted. Change to 19 January 2027 in Phase 6.** |
 | End date | 4 March 2027 |
 | Goal | 2,000 lb |
 | Milestones | 500, 1,000, 1,500, 2,000 |
@@ -60,6 +61,7 @@ Settings changed without touching code.
 | First-donation email | Off until the technology office approves |
 | Bin locations | `bin_locations`: one bin per line in the cell (Ctrl+Enter / Cmd+Enter), detail after a dash, e.g. `Library entrance - by the front desk`. Shown on How it works. To be decided with facilities, December. |
 | Food bank | `food_bank`: TABLE NC (decision 26). Shown on How it works. |
+| Food bank link | `food_bank_url`: https://tablenc.org/. The food bank's name on How it works links here; only an https address is used. |
 
 ### Contests tab
 
@@ -87,7 +89,9 @@ One QR code for the whole school, on every bin. It opens the donation page. No l
 2. **Advisory.** The advisories in that grade.
 3. **Name.** The people in that advisory, with a search box. Names come from the roster only; no typing a new name. Staff not on the list see "Not on the list? Tell the One Ton Club."
 4. **Cans.** Number box, + and − buttons, quick values 1, 5, 10, 15, 20. Note: "50 cans max per entry. Brought more? Log it in two entries." Honesty line above the button: "Please count only what you actually brought." The box does not rewrite itself while typing; it tidies up when the student leaves it.
-5. **Done.** "You're in." Rank before and after, how many people they passed, where their advisory now stands. A quiet "Something wrong with this entry?" link that opens a prefilled email to the organizers.
+5. **Done.** "You're in." with a confetti burst in the site's colours (about 2.5 seconds, from both bottom corners and the middle; skipped when the phone is set to reduce motion). Rank before and after, how many people they passed, where their advisory now stands. A quiet "Something wrong with this entry?" link that opens a panel with the club's email address, Copy, Open in Outlook and Open email app (a bare email link did nothing with Outlook on the web).
+
+While a save is under way, the button shows a spinner and "Counting your cans…", so people can tell the tap worked. Letters in the cans box get "Please enter a whole number of cans."
 
 ### Repeat donors
 
@@ -108,7 +112,7 @@ Every request is a plain web address (GET, details in the query) through `ONE_TO
 
 ### Before and after the drive
 
-Dates come from the Config tab. Before the start date the donation form is replaced by "The drive starts January 19. See you then!" After the end date it is replaced by "The drive is over. Thank you! We collected [total] lb." The leaderboard stays visible either way. To extend the drive, change the end date cell in Config before the drive ends; the form, the pace line and the closing message all follow it.
+Dates come from the Config tab. What people read uses `launch_date`; accepting donations uses `start_date`. Before the start date the donation form is replaced by "The drive starts January 19. See you then!" After the end date it is replaced by "The drive is over. Thank you! We collected [total] lb." The leaderboard stays visible either way. To extend the drive, change the end date cell in Config before the drive ends; the form, the pace line and the closing message all follow it.
 
 ### If saving fails
 
@@ -122,14 +126,16 @@ Off until the technology office approves (Config switch, checked on the server a
 
 Public and read-only. Works on a phone and a laptop. Every number is computed from the Donations tab; no total is ever stored. Standings are cached for 5 minutes.
 
-- **Tracker** at the top of every view: progress toward the goal in pounds, milestone marks from Config, and the bar keeps going past the goal instead of stopping at 100%.
+- **Tracker** at the top of every view: progress toward the goal in pounds, milestone marks from Config with a ★ once reached, "N% to the ton · next milestone X lb", and the bar keeps going past the goal instead of stopping at 100%. When the page opens, the bar grows from empty and reached stars pop in; the 2-minute refreshes just move it. No animation when the phone is set to reduce motion. The same tracker code (`docs/tracker.js`) draws the home page, leaderboard and hallway screen.
 - **Pace line:** "[X] lb a day from here reaches [goal] by [end date]. Yesterday the school brought in [Y]." Turns amber when yesterday fell short. Follows the Config end date.
 - **"Everyone brings five":** "There are [student count] of us. If everyone brings 5, we hit the ton." Computed from roster size and goal, never typed in. Counts students only.
 - **Disclosure line** under the tracker: how much of the total came from faculty (and from the money pool, if any pool rows ever count).
 - **Boards:** Grades, Advisories (with "7 of 12 have donated"), Top students (top 10), Faculty (separate; faculty never count on student, advisory or grade boards). If people are tied for 10th, everyone tied is shown, so the list can run past 10. Tapping a grade opens its advisories; tapping an advisory opens its students. The back link remembers the route.
 - **Contest boards:** one per running contest, from the Contests tab.
-- **Ranking:** ties share a place (standard competition ranking: 1, 2, 2, 4). "Move up" messages count to the next distinct total: "2 more cans puts you at #35, past 14 people."
-- **Find me:** its own tab. Search finds any student or staff member, including those who haven't donated. Shows rank in advisory, grade and school, full donation history, and what it would take to move up.
+- **Ranking:** ties share a place (standard competition ranking: 1, 2, 2, 4). Places 1 to 3 show as 🥇 🥈 🥉 everywhere, #4 onwards as numbers, and anyone with nothing logged shows "–" instead of a place (decision 29). Tapping a person in the drill-down, Top students, Faculty or a student contest board opens their Find me card, with "← Back" to that board (decision 30). "Move up" messages count to the next distinct total: "2 more cans puts you at #35, past 14 people."
+- **Find me:** its own tab, with a white "Find yourself" card and a pill-shaped search box. Search finds any student or staff member, including those who haven't donated. Shows rank in advisory, grade and school, full donation history, and what it would take to move up. Someone with nothing logged sees "Not on the board yet" and how many cans gets them on.
+- **Live contests box** (from the mockup): running contests with their prize and top 3, then "Coming up & finished" chips. With none: "No contests announced yet." A contest whose end date is before its start date is skipped as a typo.
+- A spinner shows while the page waits on the server.
 - **Names:** first name + last initial unless the Config full-names switch is on. The switch applies everywhere, including Find me.
 
 ## 4. Extras
@@ -139,9 +145,10 @@ Built after the main donation page and leaderboard, in this order. Each is optio
 1. **Find me** (see section 3).
 2. **Faculty path and faculty board.** The small "Faculty and staff" link on the grade screen, then pick your name from the faculty list. Faculty donations count toward the ton but only on the faculty board.
 3. **First-donation email.** Only if the technology office approves (see section 2).
-4. **Hallway screen** at `?tv=1` (decisions 21 and 22). The big number in pounds with the goal bar, then three short boards: all grades, the top 5 advisories and the top 5 students (ties included, at most 8 rows per list, then "+ N more tied at #5"). The date stamp reads "Standings as of Feb 14, day 27 of 45". Names follow the privacy switch. It never claims to update live, and doesn't refresh itself. Screenshot sent to the Learning Commons, expected weekly. Not linked anywhere; bookmark it.
-5. **"Give money" page.** Only once the school confirms how money is collected. Links to the school's official page; never shows or collects payment details.
+4. **Hallway screen** at `?tv=1` (decisions 21 and 22), laid out like the v36 mockup's TV screen without the logo. Across the top: "The One Ton Can Drive" with the date stamp under it ("Standings as of Feb 14, day 27 of 45"), and the dark green "lbs donated" box on the right. Then the tracker across the full width. Then three columns, Top students, Advisories and Grades: the top 5 students, the top 5 advisories and every grade with something logged (ties included, at most 8 rows per list, then "+ N more tied at #5"). Each row is a white card with a medal or a round place number, the name, a grey line under it (students: grade and advisory; advisories: grade and number of students; grades: number of students) and the pounds; first place has a gold border. Names follow the privacy switch. It never claims to update live, and doesn't refresh itself. Screenshot sent to the Learning Commons, expected weekly. Not linked anywhere; bookmark it.
+5. ~~**"Give money" page.**~~ Dropped (decision 32): the school doesn't hand donated money to the club, so the site takes no money. Prizes come from donated gift cards; How it works says: "Want to help with prizes? We welcome gift card donations. Give them to Profe Soletro, or email the One Ton Club at daonetonclub@gmail.com."
 6. **How it works page** (`docs/how.html`, added 11 November 2026). The mockup's four steps (canned food only, decision 28), "where it goes" with the food bank, and "where the bins are" from Config. Linked from every page's header and the home page.
+7. **Home page** (`docs/index.html`). The title, the date pill, and a white One Ton Tracker card (total, bar with ★ milestones and percent; before launch, "Starts Jan 19 · N days to go"), which opens the leaderboard when tapped. It uses the reply the page already loads, and remembers the last numbers and dates seen so they show at once. Then cards for Log my cans, Leaderboard and "New here? How the drive works", and a Faculty chip.
 
 Not in version one: the `?admin=1` organizer page (the Sheet does this job), a participation leaderboard section, a share card, a recent-donations ticker, a weekly email to advisors, organizer bulk entry, typed-in names.
 
@@ -179,13 +186,14 @@ In the order in section 4. Each extra was built, tested and checked by Ben befor
 - **Faculty path: done 8 November 2026.** A "Faculty and staff" link under the grade buttons opens the staff list with search. The done screen says "on the faculty board" and shows no advisory. Staff are remembered like students. Tests: 2 browser. Ben logged cans as Pat T., saw #3 to #1 on the faculty board, and Find me opened on Pat.
 - **First-donation email: waiting** on the technology office (Mr. Beck). Test when built: donate from a phone and a laptop under the same name and get exactly one email.
 - **Hallway screen: done 8 November 2026.** Tests: 4 browser (boards, date stamp and day count, no full names, nothing claims to update live, fits 1920x1080 even with a 20-way tie, starts and final messages). Ben checked it on a laptop.
-- **"Give money" page: waiting** on how the school collects money.
+- **"Give money" page: dropped** 30 November 2026 (decision 32).
+- **Finishing touches: done 30 November 2026.** Home mini tracker, confetti on "You're in.", the growing tracker bar, and the hallway screen in the mockup's layout. Ben was sent a recorded demo (made-up names) and checked it on his phone.
 
 ### Phase 5: real data and rehearsal (by about December 12)
 **In progress.**
-- **Done:** fake test data archived (`archiveTestData`); real roster imported (`importRoster`: 459 students, 40 advisories, the two advisors who share a last name shown with an initial, e.g. "Smith A." and "Smith B.", decision 25); faculty and staff imported by name only (`importFaculty`, 84, decision 27); QR code and printable sign (`docs/qr-sign.pdf`, made by `tools/make-qr.js`), printed and scanned from across a room; How it works page; the "Unknown action" fix, checked by Ben signed into Google in Chrome.
+- **Done:** fake test data archived (`archiveTestData`); real roster imported (`importRoster`: 459 students, 40 advisories, the two advisors who share a last name shown with an initial, e.g. "Smith A." and "Smith B.", decision 25); faculty and staff imported by name only (`importFaculty`, 84, decision 27); QR code and printable sign (`docs/qr-sign.pdf`, made by `tools/make-qr.js`), printed and scanned from across a room; How it works page; the "Unknown action" fix, checked by Ben signed into Google in Chrome; Ben's own test run of every case (`TEST-SCENARIOS.md`) and the fixes from it; practice donations and archive tabs removed by Ben (30 November).
 - **Gate:** decision 23's written-approval gate was replaced by decision 24 (in-person approval from the faculty advisor).
-- **Tests:** 88 offline tests (`npm test`). The live tests that log donations now need `FAKE_ROSTER=1` and must not be run against the real roster; the read-only live checks stay. Repository scans for every real student name and email, and every faculty name, found none.
+- **Tests:** 110 offline tests (`npm test`). The live tests that log donations now need `FAKE_ROSTER=1` and must not be run against the real roster; the read-only live checks stay. Repository scans for every real student name and email, and every faculty name, found none.
 - **Still to do:** practice run 1 with club members plus a few non-members (`PRACTICE-RUN.md`); fix what it finds; teach one other member to fix a row; practice run 2 with no new problems.
 
 ### Phase 6: freeze (mid December)
@@ -194,7 +202,7 @@ In the order in section 4. Each extra was built, tested and checked by Ben befor
 ## Still waiting on
 
 - Technology office: OK for the first-donation email and allowing daonetonclub@gmail.com through the spam filter. The email would have to send in batches over several days (a regular Gmail account has a daily limit; check the current one when building).
-- Faculty advisor: how the school collects money (for the "Give money" page).
+- Profe Soletro: OK to be named on How it works as the person who takes gift cards (Ben asks).
 - Learning Commons: the slideshow email isn't sent yet (need the name of whoever runs it).
 - Facilities: bin locations.
 - The club: contests and prizes, and who approves prizes.
@@ -202,6 +210,16 @@ In the order in section 4. Each extra was built, tested and checked by Ben befor
 ## What changed
 
 Newest first. Every change to this plan gets a dated line here, saying what changed and why.
+
+- **28 November to 1 December 2026, finishing touches and decisions 29 to 33.**
+  - Medals 🥇 🥈 🥉 for places 1 to 3, and "–" instead of a place for zero totals (decision 29; before this, everyone at zero showed 🥇). Tapping a person opens their Find me card (decision 30).
+  - No Instagram (decision 31). No money: prizes come from gift cards, the "Give money" page is dropped, and How it works has a gift card line (decision 32).
+  - New Config rows `launch_date` (decision 33: what people read, while `start_date` keeps accepting practice donations until Phase 6) and `food_bank_url` (the food bank's name on How it works links to it).
+  - From Ben's test run: a spinner while saving and loading; letters in the cans box get a clear message; the email links open a panel with Copy and Open in Outlook (a bare email link did nothing with Outlook on the web); Find me says "Not on the board yet" for someone with nothing logged.
+  - Look: home page with a One Ton Tracker card that remembers the last numbers; white "I teach here", "New here" and Find me cards; Faculty chip; a can icon in the browser tab; the contests box uses the mockup's wording when empty and skips contests that end before they start.
+  - The tracker bar grows from empty when a page opens and reached stars pop in; confetti on "You're in." (both skipped with reduced motion). The first confetti (1.5 seconds) was easy to miss, so it is now bigger and about 2.5 seconds.
+  - The hallway screen was first restyled with the site's cards, which Ben didn't like, then rebuilt in the v36 mockup's TV layout (no logo), keeping pounds, medals, the date stamp and the decision 21 and 22 contents.
+  - Ben removed the `_archive_test_*` tabs and all practice donations from the Sheet (his choice; earlier plan said archive, never delete). The public board is at 0 lbs.
 
 - **27 November 2026.**
   - Faculty and staff loaded by name only (decision 27); the "I teach here" button shows again. Food bank set to TABLE NC (decision 26).
