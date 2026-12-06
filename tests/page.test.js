@@ -569,11 +569,12 @@ test('How it works: the most wanted cans come from the Sheet, and hide when blan
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.route('https://script.google.com/**', route => route.fulfill({ contentType: 'application/json',
-    body: JSON.stringify({ ok: true, foodBank: 'Test Food Bank', bins: [], wantedCans: ['Tuna or chicken', 'No glass'], contests: [] }) }));
+    body: JSON.stringify({ ok: true, foodBank: 'Test Food Bank', bins: [], wantedCans: ['Tuna or chicken', 'No glass', 'Please skip: expired cans'], contests: [] }) }));
   await page.goto(base + 'how.html');
   await page.locator('#wanted-list li').first().waitFor();
   assert.equal(await page.locator('#wanted-intro').textContent(), 'All cans are welcome. These help Test Food Bank the most:');
-  assert.deepEqual(await page.locator('#wanted-list li').allTextContents(), ['Tuna or chicken', 'No glass']);
+  assert.deepEqual(await page.locator('#wanted-list li').allTextContents(), ['Tuna or chicken', 'No glass', 'Please skip: expired cans']);
+  assert.deepEqual(await page.locator('#wanted-list li.skip').allTextContents(), ['No glass', 'Please skip: expired cans'], 'skip lines look different');
   await context.close();
   const { page: p2, context: c2 } = await openHow();
   await p2.waitForTimeout(300);

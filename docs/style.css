@@ -126,10 +126,12 @@ p { margin: 0 0 8px; }
 .wanted { transition: opacity 0.4s; margin-bottom: 28px; }
 .wanted.pending { opacity: 0; }
 .wanted-intro { font-size: 14px; color: var(--ink-soft); margin: 0 0 10px; }
-.wanted-list { list-style: none; margin: 0; padding: 0; background: white; border: 1.5px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+.wanted-list { list-style: none; margin: 0; padding: 0; overflow: hidden; background: white; border: 1.5px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
 .wanted-list li { padding: 11px 16px 11px 38px; font-size: 14.5px; color: var(--ink); border-bottom: 1px dashed var(--cream-dark); position: relative; }
 .wanted-list li:last-child { border-bottom: 0; }
 .wanted-list li::before { content: '🥫'; position: absolute; left: 12px; top: 10px; font-size: 15px; }
+.wanted-list li.skip { background: var(--cream); color: var(--ink-soft); font-size: 14px; }
+.wanted-list li.skip::before { content: '🚫'; font-size: 13px; top: 12px; }
 .howto-steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
 .howto-step { background: white; border: 1.5px solid var(--border); border-radius: 12px; padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start; box-shadow: var(--shadow); }
 .howto-step .n { width: 34px; height: 34px; border-radius: 50%; background: var(--cav); color: white; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-weight: 600; flex-shrink: 0; }

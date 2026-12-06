@@ -28,7 +28,11 @@
     $('wanted').hidden = !wanted.length;
     $('wanted-intro').textContent = 'All cans are welcome. These help ' + (v.foodBank || 'the food bank') + ' the most:';
     $('wanted-list').innerHTML = '';
-    wanted.forEach(function (w) { $('wanted-list').appendChild(el('li', '', w)); });
+    // Lines that say what NOT to bring ("No glass jars", "Please skip: ...")
+    // get their own look, so they don't read like wanted items.
+    wanted.forEach(function (w) {
+      $('wanted-list').appendChild(el('li', /^(no |please skip|skip\b|don'?t |do not )/i.test(w) ? 'skip' : '', w));
+    });
 
     if (v.foodBank) {
       foodBox.innerHTML = '';
