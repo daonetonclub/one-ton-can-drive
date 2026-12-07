@@ -53,6 +53,13 @@ function asDay(value) {
   return String(value || '').trim();
 }
 
+// One Config value by key, or undefined if the row isn't there.
+function readConfigValue(key) {
+  var rows = bodyRows(tab(TAB.config));
+  for (var i = 0; i < rows.length; i++) if (String(rows[i][0]).trim() === key) return rows[i][1];
+  return undefined;
+}
+
 // Config is two columns: key, value.
 function readConfig() {
   var config = {};

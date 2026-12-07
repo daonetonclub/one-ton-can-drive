@@ -55,7 +55,11 @@ test.before(async () => {
     const file = path.join(DOCS, req.url.split('?')[0]);
     if (!file.startsWith(DOCS) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'text/plain' });
-    res.end(fs.readFileSync(file));
+    // The tests run the site as it works when it's online; one test below
+    // checks the offline notice with the real file.
+    let body = fs.readFileSync(file);
+    if (path.basename(file) === 'config.js' && !global.KEEP_OFFLINE) body = String(body).replace('offline: true', 'offline: false');
+    res.end(body);
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   base = 'http://127.0.0.1:' + server.address().port + '/';

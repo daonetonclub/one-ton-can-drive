@@ -64,7 +64,11 @@ test.before(async () => {
     const file = path.join(DOCS, req.url.split('?')[0] === '/' ? 'index.html' : decodeURIComponent(req.url.split('?')[0]));
     if (!file.startsWith(DOCS) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'text/plain' });
-    res.end(fs.readFileSync(file));
+    // The tests run the site as it works when it's online; one test below
+    // checks the offline notice with the real file.
+    let body = fs.readFileSync(file);
+    if (path.basename(file) === 'config.js' && !global.KEEP_OFFLINE) body = String(body).replace('offline: true', 'offline: false');
+    res.end(body);
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   base = 'http://127.0.0.1:' + server.address().port + '/';
@@ -690,6 +694,26 @@ test('while name lists are paused, the donation page says it opens soon and show
   assert.match(await page.locator('#closed-text').textContent(), /keep student names private/);
   assert.equal(await page.locator('#screen-grade').isVisible(), false);
   await context.close();
+});
+
+test('while the site is offline, every page shows only the notice and asks the server for nothing', async () => {
+  global.KEEP_OFFLINE = true;
+  try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    let asked = 0;
+    await page.route('https://script.google.com/**', r => { asked += 1; return r.abort(); });
+    for (const file of ['index.html', 'donate.html', 'leaderboard.html', 'how.html']) {
+      await page.goto(base + file);
+      await page.locator('.offline-notice').waitFor();
+      assert.match(await page.locator('.offline-notice').innerText(), /offline for a few days/, file);
+      assert.equal(await page.locator('main > :not(.offline-notice)').evaluateAll(els => els.filter(e => e.offsetParent).length), 0, file);
+    }
+    assert.equal(asked, 0);
+    await context.close();
+  } finally {
+    global.KEEP_OFFLINE = false;
+  }
 });
 
 test('confetti bursts on "You\'re in." and is cleaned up; none with reduced motion', async () => {

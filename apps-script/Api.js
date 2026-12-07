@@ -27,6 +27,12 @@ function doPost(e) {
 
 function route(params) {
   try {
+    // Offline unless Config site_offline is set to FALSE (decision 35): the
+    // school asked for the site to be taken down until names are private.
+    var offline = readConfigValue('site_offline');
+    if (!(offline === false || String(offline).toUpperCase() === 'FALSE')) {
+      return { ok: false, error: 'offline', message: 'The site is offline for a few days.' };
+    }
     switch (params.action) {
       case 'roster': return getRoster();
       case 'leaderboard': return getLeaderboard();

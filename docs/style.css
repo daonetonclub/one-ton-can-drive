@@ -456,3 +456,10 @@ canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; 
 
 /* Done screen: shown only when the first-donation email was sent */
 .email-note { font-size: 13.5px; color: var(--ink-muted); margin: 0 0 14px; }
+
+/* Offline notice: everything else on the page is hidden */
+body.offline .site-nav .links { display: none; }
+body.offline main > *:not(.offline-notice) { display: none !important; }
+body.offline main.page { display: block; max-width: 640px; min-height: 0; padding: 48px 20px; }
+.offline-notice { background: white; border: 1.5px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 28px 24px; }
+.offline-notice p { font-size: 16px; color: var(--ink-soft); margin: 12px 0 0; line-height: 1.5; }
