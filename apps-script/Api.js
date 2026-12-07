@@ -198,3 +198,27 @@ function getLeaderboard() {
   cache.put(CACHE_KEY, JSON.stringify(result), CACHE_SECONDS);
   return result;
 }
+
+// Run from the Apps Script editor: type a Roster id between the quotes below,
+// pick whyNoEmail in the menu, and click Run. The log says whether the
+// first-donation email can go to that person, and if not, why. Changes nothing.
+function whyNoEmail(id) {
+  id = String(id || 'S000').trim().toUpperCase();
+  var config = readConfig();
+  var person = findRow(readRoster(), 'id', id);
+  var lines = [];
+  lines.push('Switch (Config first_email): ' + (config.firstEmail.all ? 'on for everyone' :
+    config.firstEmail.ids.length ? 'only ' + config.firstEmail.ids.join(', ') : 'off'));
+  if (!person) {
+    lines.push('No Roster row has the id ' + id + '. Check the id in column A.');
+  } else {
+    lines.push('Person: row ' + person.row + ' (' + person.type + ')');
+    lines.push('Covered by the switch: ' + (config.firstEmail.all || config.firstEmail.ids.indexOf(id) !== -1 ? 'yes' : 'NO'));
+    lines.push('Has an email in the Roster: ' + (/@/.test(person.email) ? 'yes' : 'NO'));
+    lines.push('first_emailed: ' + (person.firstEmailed === '' ? 'blank (an email can go)' :
+      person.firstEmailed + ' (already emailed, so no more. Clear this cell to test again)'));
+    lines.push('Would the next donation send the email? ' + (shouldFirstEmail(config.firstEmail, person) ? 'YES' : 'NO'));
+  }
+  lines.push('Emails left today: ' + MailApp.getRemainingDailyQuota());
+  Logger.log(lines.join('\n'));
+}
