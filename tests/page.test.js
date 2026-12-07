@@ -36,7 +36,7 @@ function fakeServer(options) {
     const body = Object.fromEntries(new URL(route.request().url()).searchParams);
     if (body.cans !== undefined) body.cans = Number(body.cans);
     let reply;
-    if (body.action === 'roster') reply = { ok: true, people: ROSTER };
+    if (body.action === 'roster') reply = o.paused ? { ok: false, error: 'paused', message: 'Logging cans opens soon.' } : { ok: true, people: ROSTER };
     else if (body.action === 'leaderboard') reply = { ok: true, startDay: o.startDay, endDay: o.endDay, totalLb: 1840, poundsPerCan: 1,
                                                     bins: o.bins || [], foodBank: o.foodBank || '', contests: [] };
     else if (body.action === 'donate') {
@@ -677,6 +677,19 @@ test('done screen mentions the school email only when the first email was sent',
   await p2.locator('#screen-done').waitFor();
   assert.equal(await p2.locator('#done-email').textContent(), 'We also sent a short note to your school email.');
   await ctx2.close();
+});
+
+test('while name lists are paused, the donation page says it opens soon and shows no names', async () => {
+  const fake = fakeServer({ paused: true });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route('https://script.google.com/**', fake.handle);
+  await page.goto(base + 'donate.html');
+  await page.locator('#screen-closed').waitFor();
+  assert.equal(await page.locator('#closed-title').textContent(), 'Logging cans opens soon.');
+  assert.match(await page.locator('#closed-text').textContent(), /keep student names private/);
+  assert.equal(await page.locator('#screen-grade').isVisible(), false);
+  await context.close();
 });
 
 test('confetti bursts on "You\'re in." and is cleaned up; none with reduced motion', async () => {

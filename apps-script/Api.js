@@ -46,20 +46,21 @@ function respond(data) {
 
 // Roster for the name picker: id, name, grade and advisory only. No emails,
 // ever. Names follow the full-names switch.
+// PAUSED (7 December 2026): this sent every student's name, grade and
+// advisory to anyone who asked, which the technology office flagged. It now
+// sends no names; the donation page shows "opens soon" until name lookup by
+// typing is built (decision 35).
 function getRoster() {
-  var config = readConfig();
-  return {
-    ok: true,
-    people: readRoster().map(function (p) {
-      return { id: p.id, name: displayName(p.name, config.fullNames), grade: p.grade, advisory: p.advisory };
-    })
-  };
+  return { ok: false, error: 'paused', message: 'Logging cans opens soon.' };
 }
 
 // Find me: one person's ranks, history and move-up line. No emails.
 function getPerson(personId) {
   var report = personReport(readDonations(), readRoster(), readConfig(), String(personId || '').trim());
-  return report || { ok: false, error: 'unknown_person', message: 'We could not find that name.' };
+  // Only people who have logged cans can be looked up, so stepping through
+  // ids can't list the roster.
+  if (!report || !(report.totalCans > 0)) return { ok: false, error: 'unknown_person', message: 'We could not find that name.' };
+  return report;
 }
 
 // Where a person and their advisory stand, for the success screen.

@@ -369,7 +369,7 @@
     if (!found.length) {
       var none = document.createElement('li');
       none.className = 'muted';
-      none.textContent = 'No one by that name. Try fewer letters.';
+      none.textContent = 'No one by that name has logged cans yet. Try fewer letters.';
       list.appendChild(none);
     }
     found.forEach(function (p) {

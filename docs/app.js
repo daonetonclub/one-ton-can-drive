@@ -358,6 +358,12 @@
     });
     Promise.all([api({ action: 'roster' }), api({ action: 'leaderboard' })])
       .then(function (replies) {
+        if (replies[0].error === 'paused') {
+          $('closed-title').textContent = 'Logging cans opens soon.';
+          $('closed-text').textContent = "We're making a change to keep student names private. Check back in a few days.";
+          show('closed');
+          return;
+        }
         roster = replies[0].people || [];
         // No staff on the roster yet: hide the faculty button until there are.
         document.querySelector('.faculty-link').hidden = !roster.some(function (p) { return !isStudent(p); });

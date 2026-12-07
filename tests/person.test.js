@@ -69,8 +69,8 @@ test('no email anywhere, unknown people get nothing, name switch on shows full n
   assert.equal(on.name, 'Ann Able');
 });
 
-test('the leaderboard reply lists every staff member, including those with nothing', () => {
+test('the leaderboard reply lists only staff who have logged cans', () => {
   const lb = S.buildLeaderboard(donations, roster, Object.assign({ goalLb: 2000, milestones: [] }, config), [], '2027-01-26');
-  assert.deepEqual(lb.staff.map(s => [s.name, s.total, s.rank]), [['Pat T.', 12, 1], ['Sam S.', 0, 2]]);
+  assert.deepEqual(lb.staff.map(s => [s.name, s.total, s.rank]), [['Pat T.', 12, 1]]);
   assert.deepEqual(lb.faculty.map(s => s.name), ['Pat T.']);
 });

@@ -239,9 +239,10 @@ function buildLeaderboard(donations, roster, config, contests, today) {
     grades: named(board('grade')),
     advisories: named(board('advisory')),
     topStudents: named(topWithTies(students, 10)),
-    students: named(students),
+    // Only people who have logged cans: the public reply never lists the whole roster.
+    students: named(students.filter(function (s) { return s.total > 0; })),
     faculty: named(topWithTies(board('faculty'), 1000)),
-    staff: named(board('faculty')),
+    staff: named(board('faculty').filter(function (s) { return s.total > 0; })),
     // A contest that ends before it starts is a typo; skip it rather than show it.
     contests: contests.filter(function (c) { return c.endDay >= c.startDay; }).map(function (c) {
       // upcoming / running / finished, from today and the contest's own dates.

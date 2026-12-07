@@ -62,9 +62,10 @@ test('top students: ties share a place, and all three tied at #10 are shown', ()
   ]);
 });
 
-test('every student is listed for drill-down, including those with nothing', () => {
-  assert.equal(lb.students.length, 14);
-  assert.deepEqual(lb.students.filter(s => s.total === 0).map(s => [s.name, s.rank]), [['Di D.', 13], ['Mo M.', 13]]);
+test('the public reply lists only students who have logged cans, never the whole roster', () => {
+  assert.equal(lb.students.length, 12);
+  assert.equal(lb.students.filter(s => s.total === 0).length, 0);
+  assert.equal(lb.studentCount, 14, 'the count still includes everyone');
 });
 
 test('faculty board is separate and never counts on student boards', () => {
