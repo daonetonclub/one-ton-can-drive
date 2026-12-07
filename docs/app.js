@@ -10,7 +10,11 @@
   var CONFIRM_AT = 20;
   var DIDNT_SAVE = "That didn't save. Your cans were not counted yet. Try again.";
 
-  var roster = [];      // everyone: students have a grade and advisory, staff don't
+  var CODE_KEY = 'oneTon.code';
+  var groups = [];      // [{ grade, advisory }]: the buttons, no names
+  var hasFaculty = false;
+  var names = [];       // the one advisory (or faculty list) on screen now
+  var namesFor = '';    // which list names holds
   var picked = { grade: null, advisory: null };
   var me = null;        // { id, name, grade, advisory }
   var pending = null;   // { code, cans, personId } kept across retries
@@ -34,6 +38,39 @@
   }
   function forgetMe() {
     try { localStorage.removeItem(STORE_KEY); } catch (e) { /* nothing to forget */ }
+  }
+
+  // ---- The club code (decision 37) ----
+  // The QR address on the bin signs ends in #c=<code>. The page keeps the code
+  // on this phone, then takes it out of the address bar so it isn't shared by
+  // accident. The server only sends names to requests that carry it.
+  function loadCode() {
+    var m = /[#&]c=([^&]+)/.exec(location.hash);
+    if (m) {
+      var code = decodeURIComponent(m[1]);
+      try { localStorage.setItem(CODE_KEY, code); } catch (e) { /* private mode: still works this visit */ }
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* old browser */ }
+      return code;
+    }
+    try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; }
+  }
+  function forgetCode() {
+    try { localStorage.removeItem(CODE_KEY); } catch (e) { /* nothing to forget */ }
+  }
+  var clubCode = '';
+
+  function showScan() {
+    $('closed-title').textContent = 'Scan the QR code on a One Ton bin.';
+    $('closed-text').textContent = 'Every bin has a sign with a QR code. Scan it with your phone camera to log your cans.';
+    show('closed');
+  }
+
+  // A reply saying the code is wrong or missing: forget it and ask for a scan.
+  function badCode(r) {
+    if (!r || r.error !== 'code') return false;
+    forgetCode();
+    showScan();
+    return true;
   }
 
   // ---- Screens ----
@@ -71,7 +108,6 @@
     return b;
   }
 
-  function isStudent(p) { return p.grade !== '' && !!p.advisory; }
 
   function unique(list) {
     return list.filter(function (v, i) { return v !== '' && list.indexOf(v) === i; });
@@ -82,7 +118,7 @@
   function showGrades() {
     var list = $('grade-list');
     list.innerHTML = '';
-    var grades = unique(roster.filter(isStudent).map(function (p) { return p.grade; })).sort(function (a, b) { return a - b; });
+    var grades = unique(groups.map(function (g) { return g.grade; })).sort(function (a, b) { return a - b; });
     grades.forEach(function (g) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -99,27 +135,46 @@
   function showAdvisories() {
     var list = $('advisory-list');
     list.innerHTML = '';
-    unique(roster.filter(function (p) { return p.grade === picked.grade; })
-      .map(function (p) { return p.advisory; })).sort()
+    unique(groups.filter(function (g) { return g.grade === picked.grade; })
+      .map(function (g) { return g.advisory; })).sort()
       .forEach(function (a) {
         list.appendChild(button(a, function () { picked.advisory = a; showNames(); }));
       });
     show('advisory');
   }
 
+  // Fetch one list of names (an advisory, or 'faculty'), then draw it.
+  function loadNames(advisory, draw, listId, searchId) {
+    var key = picked.grade + '|' + advisory;
+    // Anything typed in the search box while the names were loading still counts.
+    var typedSoFar = function () { return $(searchId).value; };
+    if (namesFor === key) { draw(typedSoFar()); return; }
+    names = [];
+    namesFor = '';
+    $(listId).innerHTML = '<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading names…</span></div>';
+    api({ action: 'roster', code: clubCode, grade: advisory === 'faculty' ? '' : picked.grade, advisory: advisory })
+      .then(function (r) {
+        if (badCode(r)) return;
+        if (!r.ok) throw new Error('not ok');
+        names = r.people || [];
+        namesFor = key;
+        draw(typedSoFar());
+      })
+      .catch(function () { show('error'); });
+  }
+
   function showNames() {
     $('name-search').value = '';
-    drawNames('');
     show('name');
+    loadNames(picked.advisory, drawNames, 'name-list', 'name-search');
   }
 
   function drawNames(search) {
     var list = $('name-list');
     list.innerHTML = '';
     var q = search.trim().toLowerCase();
-    roster.filter(function (p) {
-      return p.grade === picked.grade && p.advisory === picked.advisory &&
-        (!q || p.name.toLowerCase().indexOf(q) !== -1);
+    names.filter(function (p) {
+      return !q || p.name.toLowerCase().indexOf(q) !== -1;
     }).sort(function (a, b) { return a.name.localeCompare(b.name); })
       .forEach(function (p) {
         list.appendChild(button(p.name, function () { choose(p, false); }));
@@ -130,16 +185,17 @@
   // but only on the faculty board.
   function showStaff() {
     $('staff-search').value = '';
-    drawStaff('');
+    picked.grade = null;
     show('staff');
+    loadNames('faculty', drawStaff, 'staff-list', 'staff-search');
   }
 
   function drawStaff(search) {
     var list = $('staff-list');
     list.innerHTML = '';
     var q = search.trim().toLowerCase();
-    roster.filter(function (p) {
-      return !isStudent(p) && (!q || p.name.toLowerCase().indexOf(q) !== -1);
+    names.filter(function (p) {
+      return !q || p.name.toLowerCase().indexOf(q) !== -1;
     }).sort(function (a, b) { return a.name.localeCompare(b.name); })
       .forEach(function (p) {
         list.appendChild(button(p.name, function () { choose(p, false); }));
@@ -233,8 +289,9 @@
     if (!pending || pending.cans !== n || pending.personId !== me.id) {
       pending = { code: newCode(), cans: n, personId: me.id };
     }
-    api({ action: 'donate', person: me.id, cans: n, request: pending.code })
+    api({ action: 'donate', person: me.id, cans: n, request: pending.code, code: clubCode })
       .then(function (r) {
+        if (badCode(r)) return;
         if (r.ok) {
           pending = null;
           saveMe(me);
@@ -356,22 +413,22 @@
     document.querySelectorAll('.not-listed').forEach(function (a) {
       contactOn(a, "I'm not on the One Ton list", 'My name, grade and advisory:\n');
     });
-    Promise.all([api({ action: 'roster' }), api({ action: 'leaderboard' })])
+    clubCode = loadCode();
+    if (!clubCode) { showScan(); return; }
+    Promise.all([api({ action: 'groups', code: clubCode }), api({ action: 'leaderboard' })])
       .then(function (replies) {
-        if (replies[0].error === 'paused') {
-          $('closed-title').textContent = 'Logging cans opens soon.';
-          $('closed-text').textContent = "We're making a change to keep student names private. Check back in a few days.";
-          show('closed');
-          return;
-        }
-        roster = replies[0].people || [];
+        if (badCode(replies[0])) return;
+        if (!replies[0].ok) throw new Error('not ok');
+        groups = replies[0].groups || [];
+        hasFaculty = !!replies[0].faculty;
         // No staff on the roster yet: hide the faculty button until there are.
-        document.querySelector('.faculty-link').hidden = !roster.some(function (p) { return !isStudent(p); });
+        document.querySelector('.faculty-link').hidden = !hasFaculty;
         if (!applyStatus(replies[1])) return;
+        // A remembered person goes straight to the cans. The server checks
+        // the id again when saving and says if it's no longer on the roster.
         var remembered = loadMe();
-        var still = remembered && roster.filter(function (p) { return p.id === remembered.id; })[0];
-        if (still) choose(still, true);
-        else { forgetMe(); showGrades(); }
+        if (remembered && remembered.id) choose(remembered, true);
+        else showGrades();
       })
       .catch(function () { show('error'); });
   }

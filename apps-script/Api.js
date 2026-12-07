@@ -1,5 +1,6 @@
-// The web address the website talks to. Three actions only:
-//   roster       -> getRoster()
+// The web address the website talks to:
+//   groups       -> getGroups(code): grades and advisories, no names
+//   roster       -> getRoster(code, grade, advisory): one advisory, or the faculty list
 //   leaderboard  -> getLeaderboard()
 //   donate       -> submitDonation(personId, cans, requestId)
 //   person       -> getPerson(personId), for Find me
@@ -34,9 +35,12 @@ function route(params) {
       return { ok: false, error: 'offline', message: 'The site is offline for a few days.' };
     }
     switch (params.action) {
-      case 'roster': return getRoster();
+      case 'groups': return getGroups(params.code);
+      case 'roster': return getRoster(params.code, params.grade, params.advisory);
       case 'leaderboard': return getLeaderboard();
-      case 'donate': return submitDonation(params.person, params.cans, params.request);
+      case 'donate':
+        if (!codeOk(readConfig().accessCode, params.code)) return BAD_CODE;
+        return submitDonation(params.person, params.cans, params.request);
       case 'person': return getPerson(params.person);
       default: return { ok: false, error: 'bad_request', message: 'Unknown action.' };
     }
@@ -52,12 +56,21 @@ function respond(data) {
 
 // Roster for the name picker: id, name, grade and advisory only. No emails,
 // ever. Names follow the full-names switch.
-// PAUSED (7 December 2026): this sent every student's name, grade and
-// advisory to anyone who asked, which the technology office flagged. It now
-// sends no names; the donation page shows "opens soon" until name lookup by
-// typing is built (decision 35).
-function getRoster() {
-  return { ok: false, error: 'paused', message: 'Logging cans opens soon.' };
+var BAD_CODE = { ok: false, error: 'code', message: 'Scan the QR code on a One Ton bin to log cans.' };
+
+// The grade and advisory buttons (no names). Needs the club code.
+function getGroups(code) {
+  if (!codeOk(readConfig().accessCode, code)) return BAD_CODE;
+  var g = rosterGroups(readRoster());
+  return { ok: true, groups: g.groups, faculty: g.faculty };
+}
+
+// One advisory's names, or the faculty list (advisory=faculty), with the
+// club code. Full names here, so two people with the same first name and
+// last initial can tell themselves apart. Never emails, never everyone.
+function getRoster(code, grade, advisory) {
+  if (!codeOk(readConfig().accessCode, code)) return BAD_CODE;
+  return { ok: true, people: rosterSlice(readRoster(), grade, String(advisory || '')) };
 }
 
 // Find me: one person's ranks, history and move-up line. No emails.

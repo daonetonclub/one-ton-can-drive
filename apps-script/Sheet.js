@@ -81,7 +81,8 @@ function readConfig() {
     binLocations: String(config.bin_locations || ''),
     foodBank: String(config.food_bank || '').trim(),
     foodBankUrl: String(config.food_bank_url || '').trim(),
-    wantedCans: String(config.wanted_cans || '')
+    wantedCans: String(config.wanted_cans || ''),
+    accessCode: String(config.access_code || '').trim()
   };
 }
 

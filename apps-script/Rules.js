@@ -105,8 +105,45 @@ function firstEmailMessage(name, cans) {
   };
 }
 
+// ---- Who can see names (decision 37) ----
+// The donation page only gets names with the club code that is built into
+// the QR address on the bin signs, and only one advisory (or the faculty
+// list) at a time. No reply ever holds the whole roster.
+
+// Is this the club code from Config access_code? A blank code never matches.
+function codeOk(expected, given) {
+  var want = String(expected == null ? '' : expected).trim();
+  return want !== '' && String(given == null ? '' : given).trim() === want;
+}
+
+// The grade and advisory buttons: which advisories each grade has, and
+// whether there is a faculty list. No names.
+function rosterGroups(roster) {
+  var seen = {}, groups = [], faculty = false;
+  roster.forEach(function (p) {
+    if (p.type === 'faculty') { faculty = true; return; }
+    if (p.type !== 'student' || p.grade === '' || !p.advisory) return;
+    var key = p.grade + '|' + p.advisory;
+    if (!seen[key]) { seen[key] = true; groups.push({ grade: p.grade, advisory: p.advisory }); }
+  });
+  groups.sort(function (a, b) { return a.grade - b.grade || (a.advisory < b.advisory ? -1 : a.advisory > b.advisory ? 1 : 0); });
+  return { groups: groups, faculty: faculty };
+}
+
+// One advisory's students, or the faculty list: id, full name, grade and
+// advisory only. Never emails.
+function rosterSlice(roster, grade, advisory) {
+  var wantFaculty = advisory === 'faculty';
+  return roster.filter(function (p) {
+    return wantFaculty ? p.type === 'faculty'
+      : p.type === 'student' && String(p.grade) === String(grade) && p.advisory === advisory;
+  }).map(function (p) { return { id: p.id, name: p.name, grade: p.grade, advisory: p.advisory }; })
+    .sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { checkCans: checkCans, checkOpen: checkOpen, flagReason: flagReason,
+    codeOk: codeOk, rosterGroups: rosterGroups, rosterSlice: rosterSlice,
     parseFirstEmail: parseFirstEmail, shouldFirstEmail: shouldFirstEmail, firstEmailMessage: firstEmailMessage,
     MAX_CANS: MAX_CANS, FLAG_CANS: FLAG_CANS };
 }

@@ -7,6 +7,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const R = require('../apps-script/Rules.js');
 
 const DOCS = path.join(__dirname, '..', 'docs');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
@@ -26,7 +27,12 @@ const ROSTER = [
   { id: 'F002', name: 'Lee S.', grade: '', advisory: '' }
 ];
 
-// A pretend server. Each test can change how it answers.
+// The club code built into the QR address in these tests (decision 37).
+const CODE = 'TESTCODE';
+const typed = () => ROSTER.map(p => Object.assign({ type: p.grade === '' ? 'faculty' : 'student' }, p));
+
+// A pretend server. Each test can change how it answers. It asks for the club
+// code and hands out one advisory at a time, like the real one.
 function fakeServer(options) {
   const o = Object.assign({ startDay: day(-1), endDay: day(30), failSaves: 0, delay: 0 }, options);
   const state = { saves: [], codes: [] };
@@ -36,7 +42,11 @@ function fakeServer(options) {
     const body = Object.fromEntries(new URL(route.request().url()).searchParams);
     if (body.cans !== undefined) body.cans = Number(body.cans);
     let reply;
-    if (body.action === 'roster') reply = o.paused ? { ok: false, error: 'paused', message: 'Logging cans opens soon.' } : { ok: true, people: ROSTER };
+    const badCode = { ok: false, error: 'code', message: 'Scan the QR code on a One Ton bin to log cans.' };
+    state.asked = (state.asked || []).concat(body.action);
+    if (body.action === 'groups') reply = R.codeOk(CODE, body.code) ? Object.assign({ ok: true }, R.rosterGroups(typed())) : badCode;
+    else if (body.action === 'roster') reply = R.codeOk(CODE, body.code) ? { ok: true, people: R.rosterSlice(typed(), body.grade, body.advisory) } : badCode;
+    else if (body.action === 'donate' && !R.codeOk(CODE, body.code)) reply = badCode;
     else if (body.action === 'leaderboard') reply = { ok: true, startDay: o.startDay, endDay: o.endDay, totalLb: 1840, poundsPerCan: 1,
                                                     bins: o.bins || [], foodBank: o.foodBank || '', contests: [] };
     else if (body.action === 'donate') {
@@ -87,7 +97,7 @@ async function open(options) {
   await page.route('https://script.google.com/**', fake.handle);
   await page.route('https://fonts.googleapis.com/**', r => r.abort());
   await page.route('https://fonts.gstatic.com/**', r => r.abort());
-  await page.goto(base + 'donate.html');
+  await page.goto(base + 'donate.html#c=' + CODE);
   return { page, fake, context };
 }
 
@@ -456,7 +466,7 @@ test('a spinner shows while names load and while a save is in progress', async (
   const c2 = await browser.newContext();
   const p2 = await c2.newPage();
   await p2.route('https://script.google.com/**', () => {});   // never answers
-  await p2.goto(base + 'donate.html');
+  await p2.goto(base + 'donate.html#c=' + CODE);
   assert.equal(await p2.locator('#screen-loading .spinner').isVisible(), true);
   await c2.close();
 });
@@ -499,10 +509,9 @@ test('the I teach here button is a white card like the grade buttons', async () 
   const page = await context.newPage();
   await page.route('https://script.google.com/**', async route => {
     const q = Object.fromEntries(new URL(route.request().url()).searchParams);
-    if (q.action === 'roster') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, people: ROSTER }) });
     return fake.handle(route);
   });
-  await page.goto(base + 'donate.html');
+  await page.goto(base + 'donate.html#c=' + CODE);
   await page.locator('#screen-grade').waitFor();
   const style = await page.locator('.faculty-link').evaluate(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).borderTopStyle]);
   assert.deepEqual(style, ['rgb(255, 255, 255)', 'solid']);
@@ -674,7 +683,7 @@ test('done screen mentions the school email only when the first email was sent',
   const ctx2 = await browser.newContext();
   const p2 = await ctx2.newPage();
   await p2.route('https://script.google.com/**', fake.handle);
-  await p2.goto(base + 'donate.html');
+  await p2.goto(base + 'donate.html#c=' + CODE);
   await pickAvery(p2);
   await p2.fill('#cans', '2');
   await p2.click('#submit');
@@ -683,17 +692,49 @@ test('done screen mentions the school email only when the first email was sent',
   await ctx2.close();
 });
 
-test('while name lists are paused, the donation page says it opens soon and shows no names', async () => {
-  const fake = fakeServer({ paused: true });
+test('without the club code, the donation page asks you to scan a bin and gets no names', async () => {
+  const fake = fakeServer();
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.route('https://script.google.com/**', fake.handle);
   await page.goto(base + 'donate.html');
   await page.locator('#screen-closed').waitFor();
-  assert.equal(await page.locator('#closed-title').textContent(), 'Logging cans opens soon.');
-  assert.match(await page.locator('#closed-text').textContent(), /keep student names private/);
-  assert.equal(await page.locator('#screen-grade').isVisible(), false);
+  assert.equal(await page.locator('#closed-title').textContent(), 'Scan the QR code on a One Ton bin.');
+  assert.equal((fake.state.asked || []).filter(a => a === 'roster' || a === 'groups').length, 0, 'asks for no names');
   await context.close();
+});
+
+test('a wrong club code is forgotten and you are asked to scan a bin', async () => {
+  const fake = fakeServer();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route('https://script.google.com/**', fake.handle);
+  await page.goto(base + 'donate.html#c=WRONG');
+  await page.locator('#screen-closed').waitFor();
+  assert.equal(await page.locator('#closed-title').textContent(), 'Scan the QR code on a One Ton bin.');
+  assert.equal(await page.evaluate(() => localStorage.getItem('oneTon.code')), null);
+  await context.close();
+});
+
+test('the club code is kept on the phone and taken out of the address bar', async () => {
+  const { page, context } = await open();
+  await page.locator('#screen-grade').waitFor();
+  assert.equal(new URL(page.url()).hash, '', 'not left in the address bar');
+  assert.equal(await page.evaluate(() => localStorage.getItem('oneTon.code')), CODE);
+  await page.goto(base + 'donate.html');                     // next visit, no code in the address
+  await page.locator('#screen-grade').waitFor();
+  await context.close();
+});
+
+test('names come one advisory at a time, never the whole roster', async () => {
+  const { page, fake, context } = await open();
+  await pickAvery(page);
+  assert.equal(fake.state.asked.filter(a => a === 'roster').length, 1);
+  await context.close();
+  const lists = [R.rosterSlice(typed(), 9, 'Maple'), R.rosterSlice(typed(), '', 'faculty'), R.rosterSlice(typed(), 9, '')];
+  assert.deepEqual(lists.map(l => l.map(p => p.id)), [['S001', 'S002'], ['F002', 'F001'], []]);
+  assert.equal(R.codeOk('', ''), false, 'a blank code in Config never opens the list');
+  assert.deepEqual(R.rosterGroups(typed()).groups, [{ grade: 9, advisory: 'Birch' }, { grade: 9, advisory: 'Maple' }, { grade: 10, advisory: 'Cedar' }]);
 });
 
 test('while the site is offline, every page shows only the notice and asks the server for nothing', async () => {
@@ -730,7 +771,7 @@ test('confetti bursts on "You\'re in." and is cleaned up; none with reduced moti
   const ctx2 = await browser.newContext({ reducedMotion: 'reduce' });
   const p2 = await ctx2.newPage();
   await p2.route('https://script.google.com/**', fake.handle);
-  await p2.goto(base + 'donate.html');
+  await p2.goto(base + 'donate.html#c=' + CODE);
   await pickAvery(p2);
   await p2.fill('#cans', '2');
   await p2.click('#submit');
