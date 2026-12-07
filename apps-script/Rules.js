@@ -71,20 +71,30 @@ function firstEmailMessage(name, cans) {
   var mailto = 'mailto:' + CLUB_EMAIL + '?subject=' + encodeURIComponent("That wasn't me") +
     '&body=' + encodeURIComponent('Name on the donation: ' + name + '\nCans: ' + cans + '\n');
   var n = escapeHtml(name);
-  // Plain text for email apps that don't show formatting; the formatted
-  // version uses inline styles only, since email apps ignore style sheets.
+  // Plain text for email apps that don't show formatting. The formatted
+  // version uses the site's colours and fonts (Fraunces, DM Sans) with inline
+  // styles, since email apps ignore style sheets. Apps that don't load web
+  // fonts (Gmail, Outlook on the web) fall back to Georgia and Arial.
+  var serif = "font-family:'Fraunces',Georgia,'Times New Roman',serif;";
+  var sans = "font-family:'DM Sans',Arial,Helvetica,sans-serif;";
   var html =
-    '<div style="background:#F8F5EC;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;">' +
-    '<div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #E3DCC8;border-radius:12px;overflow:hidden;">' +
-    '<div style="background:#2A4C31;padding:16px 24px;color:#ffffff;font-family:Georgia,serif;font-size:20px;font-weight:bold;">' +
-    'The One Ton <span style="color:#E2C26A;">Can Drive</span></div>' +
-    '<div style="padding:24px;color:#1B2A1F;font-size:16px;line-height:1.5;">' +
-    '<p style="margin:0 0 16px;font-family:Georgia,serif;font-size:22px;color:#2A4C31;">Your first donation</p>' +
-    '<p style="margin:0 0 20px;">You\'ve logged <strong>' + count + '</strong> under the name <strong>' + n + '</strong>.</p>' +
-    '<p style="margin:0 0 24px;"><a href="' + LEADERBOARD_URL + '" style="display:inline-block;background:#2A4C31;color:#ffffff;' +
-    'text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold;">See the leaderboard</a></p>' +
-    '<p style="margin:0;padding-top:16px;border-top:1px solid #EEE8D8;font-size:14px;color:#6E7A6F;">' +
-    'Wasn\'t you? <a href="' + mailto + '" style="color:#A07C22;">Email the One Ton Club</a> at ' + CLUB_EMAIL + '.</p>' +
+    '<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500' +
+    '&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">' +
+    '<div style="background:#F8F5EC;padding:24px 12px;' + sans + '">' +
+    '<div style="max-width:480px;margin:0 auto;background:#ffffff;border:1.5px solid #D6CFB8;border-radius:14px;' +
+    'box-shadow:0 2px 0 #D6CFB8;overflow:hidden;">' +
+    '<div style="background:#2A4C31;padding:14px 24px;color:#F8F5EC;' + serif + 'font-size:18px;font-weight:600;">' +
+    'One Ton Can Drive</div>' +
+    '<div style="padding:26px 24px 24px;color:#1B2A1F;font-size:16px;line-height:1.5;">' +
+    '<p style="margin:0 0 14px;' + serif + 'font-size:28px;font-weight:600;letter-spacing:-0.5px;line-height:1.15;color:#2A4C31;">' +
+    'Your first <em style="color:#A07C22;font-weight:500;">donation</em></p>' +
+    '<p style="margin:0 0 22px;color:#35463A;">You\'ve logged <strong style="color:#1B2A1F;">' + count +
+    '</strong> under the name <strong style="color:#1B2A1F;">' + n + '</strong>.</p>' +
+    '<p style="margin:0 0 24px;"><a href="' + LEADERBOARD_URL + '" style="display:inline-block;background:#2A4C31;' +
+    'border:1.5px solid #1B3320;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600;' + sans + '">' +
+    'See the leaderboard \u2192</a></p>' +
+    '<p style="margin:0;padding-top:16px;border-top:1px solid #EDE7D6;font-size:14px;color:#6E7A6F;">' +
+    'Wasn\'t you? <a href="' + mailto + '" style="color:#A07C22;font-weight:600;">Email the One Ton Club</a> at ' + CLUB_EMAIL + '.</p>' +
     '</div></div></div>';
   return {
     subject: 'One Ton Can Drive: your first donation',

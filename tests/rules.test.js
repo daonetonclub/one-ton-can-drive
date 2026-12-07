@@ -64,7 +64,7 @@ test('first email: the name, the cans, a leaderboard link and who to contact', (
   assert.match(m.body, /Wasn't you\? Email the One Ton Club at daonetonclub@gmail\.com\.$/);
   assert.match(R.firstEmailMessage('Avery Testwell', 1).body, /logged 1 can under/);
   // Only two links: the leaderboard and an email to the club. No confirm button.
-  const links = [...m.htmlBody.matchAll(/href="([^"]+)"/g)].map(x => x[1]);
+  const links = [...m.htmlBody.matchAll(/<a href="([^"]+)"/g)].map(x => x[1]);
   assert.equal(links.length, 2);
   assert.equal(links[0], 'https://daonetonclub.github.io/one-ton-can-drive/leaderboard.html');
   assert.match(links[1], /^mailto:daonetonclub@gmail\.com\?/);
