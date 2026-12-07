@@ -57,10 +57,17 @@ test('first email goes once, only to people the switch covers who have an email'
   assert.equal(R.shouldFirstEmail(R.parseFirstEmail(true), { ...p, firstEmailed: new Date() }), false, 'already emailed');
 });
 
-test('first email says only the name, the cans and who to contact', () => {
+test('first email: the name, the cans, a leaderboard link and who to contact', () => {
   const m = R.firstEmailMessage('Avery Testwell', 5);
   assert.equal(m.subject, 'One Ton Can Drive: your first donation');
-  assert.equal(m.body, "You've logged 5 cans under the name Avery Testwell. If that wasn't you, email the One Ton Club at daonetonclub@gmail.com.");
+  assert.match(m.body, /^You've logged 5 cans under the name Avery Testwell\./);
+  assert.match(m.body, /Wasn't you\? Email the One Ton Club at daonetonclub@gmail\.com\.$/);
   assert.match(R.firstEmailMessage('Avery Testwell', 1).body, /logged 1 can under/);
-  assert.doesNotMatch(m.body, /http|confirm|click/i, 'no link or button');
+  // Only two links: the leaderboard and an email to the club. No confirm button.
+  const links = [...m.htmlBody.matchAll(/href="([^"]+)"/g)].map(x => x[1]);
+  assert.equal(links.length, 2);
+  assert.equal(links[0], 'https://daonetonclub.github.io/one-ton-can-drive/leaderboard.html');
+  assert.match(links[1], /^mailto:daonetonclub@gmail\.com\?/);
+  assert.doesNotMatch(m.htmlBody + m.body, /confirm|script\.google/i);
+  assert.match(R.firstEmailMessage('<b>x</b>', 2).htmlBody, /&lt;b&gt;x&lt;\/b&gt;/, 'names are escaped');
 });

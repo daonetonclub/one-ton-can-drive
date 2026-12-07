@@ -171,7 +171,7 @@ function sendFirstEmail(person, cans, config) {
   }
   try {
     var message = firstEmailMessage(person.name, cans);
-    MailApp.sendEmail({ to: person.email, subject: message.subject, body: message.body, name: 'One Ton Club' });
+    MailApp.sendEmail({ to: person.email, subject: message.subject, body: message.body, htmlBody: message.htmlBody, name: 'One Ton Club' });
     return true;
   } catch (e) {
     cell.setValue('');
