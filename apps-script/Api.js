@@ -147,8 +147,42 @@ function submitDonation(personId, cansValue, requestId) {
           donors: after.advisory.donors, size: after.advisory.size }
       : null
   };
+  result.emailed = sendFirstEmail(person, check.cans, config);
   if (requestKey) cache.put(requestKey, JSON.stringify(result), REQUEST_SECONDS);
   return result;
+}
+
+// The one-time first-donation email. first_emailed is set under the lock
+// before sending, so two saves at the same moment can't send it twice. If
+// Gmail refuses, the cell is cleared again so the next donation tries again.
+function sendFirstEmail(person, cans, config) {
+  if (!shouldFirstEmail(config.firstEmail, person)) return false;
+  var sheet = tab(TAB.roster);
+  var cell = sheet.getRange(person.row, ROSTER_COLUMNS.indexOf('first_emailed') + 1);
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return false;
+  try {
+    // The row must still be this person, and still not emailed.
+    if (String(sheet.getRange(person.row, 1).getValue()).trim() !== person.id || cell.getValue() !== '') return false;
+    cell.setValue(new Date());
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  try {
+    var message = firstEmailMessage(person.name, cans);
+    MailApp.sendEmail({ to: person.email, subject: message.subject, body: message.body, name: 'One Ton Club' });
+    return true;
+  } catch (e) {
+    cell.setValue('');
+    return false;
+  }
+}
+
+// Run once from the Apps Script editor so Google asks the club account for
+// permission to send email. Sends nothing.
+function allowEmail() {
+  Logger.log('Emails left today: ' + MailApp.getRemainingDailyQuota());
 }
 
 // Every board, computed from the Donations tab and cached for five minutes.

@@ -47,7 +47,8 @@ function fakeServer(options) {
       const person = ROSTER.find(p => p.id === body.person);
       reply = { ok: true, cans: body.cans, poundsPerCan: 1, name: person.name,
                 before: { rank: 4, total: 3 }, after: { rank: 2, total: 3 + body.cans }, passed: 2,
-                advisory: person.advisory ? { name: person.advisory, rank: 1, total: 12, donors: 2, size: 2 } : null };
+                advisory: person.advisory ? { name: person.advisory, rank: 1, total: 12, donors: 2, size: 2 } : null,
+                emailed: !!o.emailed };
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply) });
   }
@@ -655,6 +656,27 @@ test('home mini tracker: pounds, bar, countdown before launch; opens the leaderb
   assert.equal(await page.getAttribute('#mini', 'href'), 'leaderboard.html');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   await context.close();
+});
+
+test('done screen mentions the school email only when the first email was sent', async () => {
+  let { page, context } = await open();
+  await pickAvery(page);
+  await page.fill('#cans', '2');
+  await page.click('#submit');
+  await page.locator('#screen-done').waitFor();
+  assert.equal(await page.locator('#done-email').isVisible(), false);
+  await context.close();
+  const fake = fakeServer({ emailed: true });
+  const ctx2 = await browser.newContext();
+  const p2 = await ctx2.newPage();
+  await p2.route('https://script.google.com/**', fake.handle);
+  await p2.goto(base + 'donate.html');
+  await pickAvery(p2);
+  await p2.fill('#cans', '2');
+  await p2.click('#submit');
+  await p2.locator('#screen-done').waitFor();
+  assert.equal(await p2.locator('#done-email').textContent(), 'We also sent a short note to your school email.');
+  await ctx2.close();
 });
 
 test('confetti bursts on "You\'re in." and is cleaned up; none with reduced motion', async () => {

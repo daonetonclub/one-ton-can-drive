@@ -292,6 +292,7 @@
     });
     contactOn($('report'), 'Something wrong with my entry',
       'Name: ' + r.name + '\nCans: ' + r.cans + '\nTime: ' + lastDone.at.toLocaleString() + '\n\nWhat went wrong:\n');
+    $('done-email').hidden = !r.emailed;
     show('done');
     if (window.ONE_TON.confetti) window.ONE_TON.confetti();
   }

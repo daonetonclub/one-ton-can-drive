@@ -37,7 +37,37 @@ function flagReason(cans, nowMs, recentTimes) {
   return '';
 }
 
+// Config first_email: TRUE (everyone), FALSE or blank (no one), or a list of
+// Roster ids such as "F012, S045" (only those people; used for testing).
+function parseFirstEmail(value) {
+  var text = String(value == null ? '' : value).trim();
+  if (value === true || /^true$/i.test(text)) return { all: true, ids: [] };
+  if (text === '' || /^false$/i.test(text)) return { all: false, ids: [] };
+  return { all: false, ids: text.split(/[\s,]+/).filter(function (s) { return s; })
+    .map(function (s) { return s.toUpperCase(); }) };
+}
+
+// The first-donation email goes once per person, ever: only if the switch
+// covers them, they have an email in the Roster, and first_emailed is blank.
+function shouldFirstEmail(setting, person) {
+  if (!setting || !person || !/@/.test(String(person.email || ''))) return false;
+  if (person.firstEmailed !== '' && person.firstEmailed !== undefined && person.firstEmailed !== null) return false;
+  return setting.all || setting.ids.indexOf(String(person.id).toUpperCase()) !== -1;
+}
+
+// What the email says: only the name, the cans and who to contact. No button,
+// no link, nothing else (PLAN.md section 2). Don't add to it without the
+// technology office knowing.
+function firstEmailMessage(name, cans) {
+  return {
+    subject: 'One Ton Can Drive: your first donation',
+    body: "You've logged " + cans + (cans === 1 ? ' can' : ' cans') + ' under the name ' + name +
+      ". If that wasn't you, email the One Ton Club at daonetonclub@gmail.com."
+  };
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { checkCans: checkCans, checkOpen: checkOpen, flagReason: flagReason,
+    parseFirstEmail: parseFirstEmail, shouldFirstEmail: shouldFirstEmail, firstEmailMessage: firstEmailMessage,
     MAX_CANS: MAX_CANS, FLAG_CANS: FLAG_CANS };
 }

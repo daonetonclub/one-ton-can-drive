@@ -70,7 +70,7 @@ function readConfig() {
       .filter(function (m) { return m > 0; }),
     poundsPerCan: Number(config.pounds_per_can) || 1,
     fullNames: config.full_names === true || String(config.full_names).toUpperCase() === 'TRUE',
-    firstEmail: config.first_email === true || String(config.first_email).toUpperCase() === 'TRUE',
+    firstEmail: parseFirstEmail(config.first_email),
     binLocations: String(config.bin_locations || ''),
     foodBank: String(config.food_bank || '').trim(),
     foodBankUrl: String(config.food_bank_url || '').trim(),

@@ -453,3 +453,6 @@ body.tv main.page { max-width: none; width: 100%; min-height: 100vh; padding: 2.
 
 /* ---- Confetti ---- */
 canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+/* Done screen: shown only when the first-donation email was sent */
+.email-note { font-size: 13.5px; color: var(--ink-muted); margin: 0 0 14px; }

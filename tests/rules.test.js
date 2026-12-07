@@ -38,3 +38,29 @@ test('flag: 25+ cans, or a third entry within ten minutes', () => {
   assert.equal(R.flagReason(2, now, [now - 60000, now - 120000]), 'rapid entries');
   assert.equal(R.flagReason(2, now, [now - 11 * 60000, now - 12 * 60000]), '');
 });
+
+test('first_email switch: TRUE, FALSE, blank, or a list of ids for testing', () => {
+  assert.deepEqual(R.parseFirstEmail(true), { all: true, ids: [] });
+  assert.deepEqual(R.parseFirstEmail('TRUE'), { all: true, ids: [] });
+  assert.deepEqual(R.parseFirstEmail(false), { all: false, ids: [] });
+  assert.deepEqual(R.parseFirstEmail(''), { all: false, ids: [] });
+  assert.deepEqual(R.parseFirstEmail(' f012, S045 '), { all: false, ids: ['F012', 'S045'] });
+});
+
+test('first email goes once, only to people the switch covers who have an email', () => {
+  const p = { id: 'F012', email: 'teacher@example.com', firstEmailed: '' };
+  assert.equal(R.shouldFirstEmail(R.parseFirstEmail('F012'), p), true);
+  assert.equal(R.shouldFirstEmail(R.parseFirstEmail('F013'), p), false, 'not on the test list');
+  assert.equal(R.shouldFirstEmail(R.parseFirstEmail(false), p), false, 'switch off');
+  assert.equal(R.shouldFirstEmail(R.parseFirstEmail(true), p), true);
+  assert.equal(R.shouldFirstEmail(R.parseFirstEmail(true), { ...p, email: '' }), false, 'no email in the Roster');
+  assert.equal(R.shouldFirstEmail(R.parseFirstEmail(true), { ...p, firstEmailed: new Date() }), false, 'already emailed');
+});
+
+test('first email says only the name, the cans and who to contact', () => {
+  const m = R.firstEmailMessage('Avery Testwell', 5);
+  assert.equal(m.subject, 'One Ton Can Drive: your first donation');
+  assert.equal(m.body, "You've logged 5 cans under the name Avery Testwell. If that wasn't you, email the One Ton Club at daonetonclub@gmail.com.");
+  assert.match(R.firstEmailMessage('Avery Testwell', 1).body, /logged 1 can under/);
+  assert.doesNotMatch(m.body, /http|confirm|click/i, 'no link or button');
+});
