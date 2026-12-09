@@ -77,7 +77,7 @@ test.before(async () => {
     // The tests run the site as it works when it's online; one test below
     // checks the offline notice with the real file.
     let body = fs.readFileSync(file);
-    if (path.basename(file) === 'config.js' && !global.KEEP_OFFLINE) body = String(body).replace('offline: true', 'offline: false');
+    if (path.basename(file) === 'config.js') body = global.KEEP_OFFLINE ? String(body).replace('offline: false', 'offline: true') : String(body).replace('offline: true', 'offline: false');
     res.end(body);
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
