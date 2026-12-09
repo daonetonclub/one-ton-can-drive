@@ -100,8 +100,8 @@
       pace.textContent = text;
     }
 
-    $('five').textContent = 'There are ' + fmt(data.studentCount) + ' of us. If everyone brings ' +
-      data.perStudent + ', we hit the ton.';
+    $('five').textContent = 'There are ' + fmt(data.peopleCount || data.studentCount) + ' of us. If everyone brings ' +
+      (data.perPerson || data.perStudent) + ', we hit the ton.';
     $('disclosure').textContent = data.facultyLb > 0
       ? 'Includes ' + fmt(data.facultyLb) + ' lb from faculty and staff.' : '';
   }

@@ -236,6 +236,10 @@ function buildLeaderboard(donations, roster, config, contests, today) {
     pace: pace(inDrive, today, addDays(today, -1), config.endDay, config.goalLb, config.poundsPerCan),
     studentCount: studentCount,
     perStudent: perStudent(config.goalLb, config.poundsPerCan, studentCount),
+    // "There are N of us": students plus faculty and staff, since both count toward the ton.
+    peopleCount: roster.filter(function (p) { return p.type === 'student' || p.type === 'faculty'; }).length,
+    perPerson: perStudent(config.goalLb, config.poundsPerCan,
+      roster.filter(function (p) { return p.type === 'student' || p.type === 'faculty'; }).length),
     grades: named(board('grade')),
     advisories: named(board('advisory')),
     topStudents: named(topWithTies(students, 10)),

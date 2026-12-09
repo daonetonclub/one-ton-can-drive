@@ -106,7 +106,7 @@ test('tracker, pace line, everyone-brings-five and faculty line', async () => {
   assert.equal(await page.locator('.lb-total .lbl').textContent(), 'lbs donated');
   assert.equal(await page.locator('#pct').textContent(), '2% to the ton · next milestone 500 lb');
   assert.match(await page.locator('#lb-date').textContent(), /^[A-Z][a-z]{2} \d{1,2} · day 6 of 36$/);
-  assert.match(await page.locator('#five').textContent(), /^There are 6 of us\. If everyone brings 334, we hit the ton\.$/);
+  assert.match(await page.locator('#five').textContent(), /^There are 8 of us\. If everyone brings 250, we hit the ton\.$/);
   assert.equal(await page.locator('#disclosure').textContent(), 'Includes 12 lb from faculty and staff.');
   assert.match(await page.locator('#pace').textContent(), /lb a day from here reaches 2,000 lb by .*Yesterday the school brought in 12 lb\./);
   assert.equal(await page.locator('#pace').evaluate(e => e.classList.contains('behind')), true, 'amber when behind');

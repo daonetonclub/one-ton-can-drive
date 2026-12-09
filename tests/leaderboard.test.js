@@ -173,3 +173,16 @@ test('the food bank link is passed on only if it is an https address', () => {
   assert.equal(ok.foodBankUrl, 'https://example.org/');
   assert.equal(bad.foodBankUrl, '');
 });
+
+test('"There are N of us" counts students plus faculty and staff', () => {
+  const people = [
+    { id: 'S1', name: 'A B', grade: 9, advisory: 'X', type: 'student' },
+    { id: 'S2', name: 'C D', grade: 9, advisory: 'X', type: 'student' },
+    { id: 'S3', name: 'E F', grade: 10, advisory: 'Y', type: 'student' },
+    { id: 'F1', name: 'G H', grade: '', advisory: '', type: 'faculty' },
+  ];
+  const r = S.buildLeaderboard([], people, config, [], TODAY);
+  assert.equal(r.studentCount, 3);
+  assert.equal(r.peopleCount, 4);
+  assert.equal(r.perPerson, Math.ceil(config.goalLb / config.poundsPerCan / 4));
+});
