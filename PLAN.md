@@ -131,7 +131,7 @@ Public and read-only. Works on a phone and a laptop. Every number is computed fr
 
 - **Tracker** at the top of every view: progress toward the goal in pounds, milestone marks from Config with a ★ once reached, "N% to the ton · next milestone X lb", and the bar keeps going past the goal instead of stopping at 100%. When the page opens, the bar grows from empty and reached stars pop in; the 2-minute refreshes just move it. No animation when the phone is set to reduce motion. The same tracker code (`docs/tracker.js`) draws the home page, leaderboard and hallway screen.
 - **Pace line:** "[X] lb a day from here reaches [goal] by [end date]. Yesterday the school brought in [Y]." Turns amber when yesterday fell short. Follows the Config end date.
-- **"Everyone brings five":** "There are [student count] of us. If everyone brings 5, we hit the ton." Computed from roster size and goal, never typed in. Counts students only.
+- **"Everyone brings five":** "There are [student count] of us. If everyone brings 5, we hit the ton." Computed from roster size and goal, never typed in. Counts students plus faculty and staff, since both count toward the ton (Ben, 10 December): "There are 549 of us. If everyone brings 4".
 - **Disclosure line** under the tracker: how much of the total came from faculty (and from the money pool, if any pool rows ever count).
 - **Only donors:** the reply lists only people who have logged cans (decision 35). Nobody with nothing logged appears on any public board.
 - **Boards:** Grades, Advisories (with "7 of 12 have donated"), Top students (top 10), Faculty (separate; faculty never count on student, advisory or grade boards). If people are tied for 10th, everyone tied is shown, so the list can run past 10. Tapping a grade opens its advisories; tapping an advisory opens its students. The back link remembers the route.
@@ -216,6 +216,7 @@ In the order in section 4. Each extra was built, tested and checked by Ben befor
 
 Newest first. Every change to this plan gets a dated line here, saying what changed and why.
 
+- **10 December 2026 (evening).** The done screen says "You're already on the leaderboard" and "Your place". "There are N of us" now counts faculty and staff too.
 - **10 December 2026 (later).** Logging cans needs a scan at a bin every visit, so people can't log from home (decision 41). Before this, a phone that had scanned once could log again from anywhere.
 
 - **10 December 2026.** Cases are allowed in the bins. The cans screen and the sign now say "Cases are fine. Every can is a pound: a case of 12 is 12 lbs." instead of "Take cans out of the case first" (Ben's choice; each can is still one can, and one pound at the current `pounds_per_can`). The first-donation email is approved for launch (decision 40).
