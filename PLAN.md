@@ -84,7 +84,7 @@ Every contest board is the same `standings(scope, startDate, endDate, filter)` c
 
 ## 2. The donation flow
 
-One QR code for the whole school, on every bin. It opens the donation page with the club code built into the address (`donate.html#c=CODE`, decision 37). The phone keeps the code and removes it from the address bar, so nobody types anything and the code isn't shared by accident. Without the code (a typed address, or the home page's button on a new phone), the page says "Scan the QR code on a One Ton bin." No login.
+One QR code for the whole school, on every bin. It opens the donation page with the club code built into the address (`donate.html#c=CODE`, decision 37). The page removes the code from the address bar, so nobody types anything and the code isn't shared by accident. Logging cans needs a fresh scan every visit (decision 41): the phone remembers who you are, so a scan goes straight to "how many cans", but reloading, the home page's button or an email link show the scan message instead. The phone keeps the code only for Find me. Without the code (a typed address, or the home page's button on a new phone), the page says "Scan the QR code on a One Ton bin." No login.
 
 ### Screens
 
@@ -215,6 +215,8 @@ In the order in section 4. Each extra was built, tested and checked by Ben befor
 ## What changed
 
 Newest first. Every change to this plan gets a dated line here, saying what changed and why.
+
+- **10 December 2026 (later).** Logging cans needs a scan at a bin every visit, so people can't log from home (decision 41). Before this, a phone that had scanned once could log again from anywhere.
 
 - **10 December 2026.** Cases are allowed in the bins. The cans screen and the sign now say "Cases are fine. Every can is a pound: a case of 12 is 12 lbs." instead of "Take cans out of the case first" (Ben's choice; each can is still one can, and one pound at the current `pounds_per_can`). The first-donation email is approved for launch (decision 40).
 
