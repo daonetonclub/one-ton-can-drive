@@ -52,7 +52,10 @@
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* old browser */ }
       return code;
     }
-    try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; }
+    // Logging cans needs a scan every visit (Ben, 10 December): the phone still
+    // remembers who you are, and keeps the code only so Find me can find you
+    // before you donate, but the donation page never unlocks from memory.
+    return '';
   }
   function forgetCode() {
     try { localStorage.removeItem(CODE_KEY); } catch (e) { /* nothing to forget */ }

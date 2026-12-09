@@ -97,7 +97,7 @@ async function open(options) {
   await page.route('https://script.google.com/**', fake.handle);
   await page.route('https://fonts.googleapis.com/**', r => r.abort());
   await page.route('https://fonts.gstatic.com/**', r => r.abort());
-  await page.goto(base + 'donate.html#c=' + CODE);
+  await page.goto(base + 'donate.html?scan=' + Date.now() + '#c=' + CODE);
   return { page, fake, context };
 }
 
@@ -248,13 +248,13 @@ test('the phone remembers you; "Not you?" starts over', async () => {
   await page.fill('#cans', '3');
   await page.click('#submit');
   await page.locator('#screen-done').waitFor();
-  await page.reload();
+  await page.goto(base + 'donate.html?scan=' + Date.now() + '#c=' + CODE);           // next time: scan again
   await page.locator('#screen-cans').waitFor();
   assert.match(await page.locator('#cans-who').textContent(), /Avery T\./);
   assert.equal(await visible(page, '#remembered'), true);
   await page.click('[data-action=not-me]');
   await page.locator('#screen-grade').waitFor();
-  await page.reload();
+  await page.goto(base + 'donate.html?scan=' + Date.now() + '#c=' + CODE);
   await page.locator('#screen-grade').waitFor();
   await context.close();
 });
@@ -312,7 +312,7 @@ test('a staff donation shows the faculty rank and no advisory, and is remembered
   const text = await page.locator('#screen-done').innerText();
   assert.match(text, /You moved from #4 to #2 on the faculty board\./);
   assert.doesNotMatch(text, /advisory/);
-  await page.reload();
+  await page.goto(base + 'donate.html?scan=' + Date.now() + '#c=' + CODE);
   await page.locator('#screen-cans').waitFor();
   assert.equal(await page.locator('#cans-who').textContent(), 'Pat T. · Faculty and staff');
   await context.close();
@@ -511,7 +511,7 @@ test('the I teach here button is a white card like the grade buttons', async () 
     const q = Object.fromEntries(new URL(route.request().url()).searchParams);
     return fake.handle(route);
   });
-  await page.goto(base + 'donate.html#c=' + CODE);
+  await page.goto(base + 'donate.html?scan=' + Date.now() + '#c=' + CODE);
   await page.locator('#screen-grade').waitFor();
   const style = await page.locator('.faculty-link').evaluate(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).borderTopStyle]);
   assert.deepEqual(style, ['rgb(255, 255, 255)', 'solid']);
@@ -716,13 +716,24 @@ test('a wrong club code is forgotten and you are asked to scan a bin', async () 
   await context.close();
 });
 
-test('the club code is kept on the phone and taken out of the address bar', async () => {
+test('the code leaves the address bar, and logging cans needs a fresh scan every visit', async () => {
   const { page, context } = await open();
-  await page.locator('#screen-grade').waitFor();
+  await pickAvery(page);
   assert.equal(new URL(page.url()).hash, '', 'not left in the address bar');
-  assert.equal(await page.evaluate(() => localStorage.getItem('oneTon.code')), CODE);
-  await page.goto(base + 'donate.html');                     // next visit, no code in the address
-  await page.locator('#screen-grade').waitFor();
+  assert.equal(await page.evaluate(() => localStorage.getItem('oneTon.code')), CODE, 'kept for Find me');
+  await page.fill('#cans', '2');
+  await page.click('#submit');
+  await page.locator('#screen-done').waitFor();
+  await page.click('[data-action=log-more]');                 // "Log more cans" still works this visit
+  await page.locator('#screen-cans').waitFor();
+  await page.goto(base + 'donate.html');                     // later, e.g. from home: no scan
+  await page.locator('#screen-closed').waitFor();
+  assert.match(await page.locator('#screen-closed').innerText(), /Scan the QR code on a One Ton bin/);
+  await page.reload();                                       // reloading doesn't unlock it either
+  await page.locator('#screen-closed').waitFor();
+  await page.goto(base + 'donate.html?scan=' + Date.now() + '#c=' + CODE);           // scanning at a bin: straight to cans
+  await page.locator('#screen-cans').waitFor();
+  assert.match(await page.locator('#cans-who').textContent(), /Avery T\./);
   await context.close();
 });
 
