@@ -329,7 +329,7 @@
     lastDone = { cans: r.cans, name: r.name, at: new Date() };
     var name = /\.$/.test(r.name) ? r.name : r.name + '.';
     $('done-summary').textContent = r.cans + (r.cans === 1 ? ' can' : ' cans') + ' counted for ' + name +
-      (r.cans === 1 ? " It's" : ' They are') + ' already on the leaderboard.';
+      " You're already on the leaderboard.";
     var facts = [];
     if (r.before && r.after) {
       var board = me && !me.advisory ? ' on the faculty board' : '';

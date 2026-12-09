@@ -228,7 +228,8 @@ test('done screen shows what the donation did', async () => {
   await page.click('#submit');
   await page.locator('#screen-done').waitFor();
   const text = await page.locator('#screen-done').innerText();
-  assert.match(text, /4 cans counted for Avery T\. They/);
+  assert.match(text, /4 cans counted for Avery T\. You're already on the leaderboard\./);
+  assert.match(text, /Your place/i);
   assert.match(text, /You moved from #4 to #2\./);
   assert.match(text, /You passed 2 people\./);
   assert.match(text, /Maple advisory is #1 with 12 lbs\. 2 of 2 have donated\./);
@@ -448,7 +449,7 @@ test('done screen wording for a single can', async () => {
   await page.click('.cans-helper button >> text="1"');
   await page.click('#submit');
   await page.locator('#screen-done').waitFor();
-  assert.equal(await page.locator('#done-summary').textContent(), "1 can counted for Avery T. It's already on the leaderboard.");
+  assert.equal(await page.locator('#done-summary').textContent(), "1 can counted for Avery T. You're already on the leaderboard.");
   await context.close();
 });
 
