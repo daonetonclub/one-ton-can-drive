@@ -2,7 +2,7 @@
 
 This file is the source of truth for what we are building, and the living version of the spec. It wins over the original spec PDF and the mockup, which are kept unchanged for reference. Decisions and their reasons are in `DECISIONS.md`. Every change to the plan is logged with a date in "What changed" at the bottom.
 
-**Status (1 December 2026):** Phases 1 to 4 done, apart from the first-donation email (waiting on the technology office). The "Give money" page was dropped (decision 32). The site was redesigned to match the v36 mockup, and the home page, done screen, leaderboard and hallway screen got their finishing touches (mini tracker, confetti, growing tracker bar, hallway screen in the mockup's layout). Phase 5 in progress: the real roster (459 students, 40 advisories) and 84 faculty and staff (names only) are loaded, the QR sign is printed and scans, and Ben has done his own test run; the practice runs with the club are next. The public board shows 0 lbs until real donations start. Live: home https://daonetonclub.github.io/one-ton-can-drive/, donate (the QR address) .../donate.html, leaderboard .../leaderboard.html, How it works .../how.html, hallway screen .../leaderboard.html?tv=1.
+**Status (9 December 2026):** Phases 1 to 4 done. The first-donation email is built and tested, switched on for test ids only until it is turned on for everyone. The "Give money" page was dropped (decision 32). Phase 5 in progress: the real roster (459 students, 40 advisories) and 84 faculty and staff are loaded, and Ben has done his own test run. On 7 December Mr. Beck found that the roster reply was public, so the site went offline for two days and came back on 9 December with names behind a club code in the QR address (decisions 35 to 37, approved by Mr. Beck). Practice run 1 is at the club meeting on Thursday 10 December. The public board shows 0 lbs until real donations start. Live: home https://daonetonclub.github.io/one-ton-can-drive/, donate (the QR address) .../donate.html, leaderboard .../leaderboard.html, How it works .../how.html, hallway screen .../leaderboard.html?tv=1.
 
 ## 1. The Google Sheet
 
@@ -10,7 +10,7 @@ Private. Owned by the club Google account. Only club organizers can open it. The
 
 ### Roster tab
 
-Now holds the real Upper School list: 459 students from the registrar's export (S001 to S459 in last-name order) and 84 faculty and staff by name only (F001 to F084, no email). Loaded with `importRoster` and `importFaculty` from `_import_registrar_2026-11-10` and `_import_faculty` tabs, which stay in the private Sheet. The fake test rows were first moved to `_archive_test_*` tabs; on 30 November Ben removed those tabs and all practice donations himself, so the Sheet holds real people only.
+Now holds the real Upper School list: 459 students from the registrar's export (S001 to S459 in last-name order) and 84 faculty and staff (F001 to F084), by name only, except one staff email that Ben added for the email test (decision 34). Loaded with `importRoster` and `importFaculty` from `_import_registrar_2026-11-10` and `_import_faculty` tabs, which stay in the private Sheet. The fake test rows were first moved to `_archive_test_*` tabs; on 30 November Ben removed those tabs and all practice donations himself, so the Sheet holds real people only.
 
 One row per person who can donate.
 
@@ -57,9 +57,12 @@ Settings changed without touching code.
 | Goal | 2,000 lb |
 | Milestones | 500, 1,000, 1,500, 2,000 |
 | Pounds per can | 1 (correct after the food bank weighs the first pickup) |
-| Full names | On. Approved in person by the faculty advisor (decisions 24 and 27); written confirmation was requested but isn't required. |
-| First-donation email | Off until the technology office approves |
-| Bin locations | `bin_locations`: one bin per line in the cell (Ctrl+Enter / Cmd+Enter), detail after a dash, e.g. `Library entrance - by the front desk`. Shown on How it works. To be decided with facilities, December. |
+| Full names | `full_names`: **Off** since 7 December (decision 35), so the public boards show "Ben M.". Ben would like full names back; he is asking Mr. Beck first. The name picker on the donation page always shows full names. |
+| First-donation email | `first_email`: TRUE (everyone), FALSE or blank (no one), or a list of ids such as `F007, S123` to test with only those people (decision 34). Now set to test ids only. |
+| Bin locations | `bin_locations`: one bin per line in the cell (Ctrl+Enter / Cmd+Enter), detail after a dash. Now: STEM and Humanities Building, Learning Commons, Kirby Gym, with two boxes side by side at each. Shown on How it works. |
+| Most wanted cans | `wanted_cans`: one line per item, shown on How it works as "Most wanted cans" with 🥫. Lines starting with No, Please skip, Skip, Don't or Do not get 🚫 instead. Now TABLE's list (December 2026): tuna or chicken, vegetables, beans and tomato sauce, all low or no sodium, and fruit with no added sugar, plus "No glass jars" and a "Please skip" line. |
+| Club code | `access_code`: the code built into the QR address (decision 37). Without it the server gives out no names and logs no cans. Never written in any committed file. If it leaks, change the cell and print new signs. |
+| Site on/off | `site_offline`: must be FALSE for the site to work. Missing or anything else means the server refuses every request (decision 36). |
 | Food bank | `food_bank`: TABLE NC (decision 26). Shown on How it works. |
 | Food bank link | `food_bank_url`: https://tablenc.org/. The food bank's name on How it works links here; only an https address is used. |
 
@@ -81,13 +84,13 @@ Every contest board is the same `standings(scope, startDate, endDate, filter)` c
 
 ## 2. The donation flow
 
-One QR code for the whole school, on every bin. It opens the donation page. No login.
+One QR code for the whole school, on every bin. It opens the donation page with the club code built into the address (`donate.html#c=CODE`, decision 37). The phone keeps the code and removes it from the address bar, so nobody types anything and the code isn't shared by accident. Without the code (a typed address, or the home page's button on a new phone), the page says "Scan the QR code on a One Ton bin." No login.
 
 ### Screens
 
 1. **Grade.** Four big buttons (9, 10, 11, 12). A smaller "Faculty and staff" link.
 2. **Advisory.** The advisories in that grade.
-3. **Name.** The people in that advisory, with a search box. Names come from the roster only; no typing a new name. Staff not on the list see "Not on the list? Tell the One Ton Club."
+3. **Name.** The people in that advisory, with a search box, in full names. Only that one advisory's names are loaded, and only with the club code; no reply ever lists the whole school. Names come from the roster only; no typing a new name. Staff not on the list see "Not on the list? Tell the One Ton Club."
 4. **Cans.** Number box, + and − buttons, quick values 1, 5, 10, 15, 20. Note: "50 cans max per entry. Brought more? Log it in two entries." Honesty line above the button: "Please count only what you actually brought." The box does not rewrite itself while typing; it tidies up when the student leaves it.
 5. **Done.** "You're in." with a confetti burst in the site's colours (about 2.5 seconds, from both bottom corners and the middle; skipped when the phone is set to reduce motion). Rank before and after, how many people they passed, where their advisory now stands. A quiet "Something wrong with this entry?" link that opens a panel with the club's email address, Copy, Open in Outlook and Open email app (a bare email link did nothing with Outlook on the web).
 
@@ -120,7 +123,7 @@ If the connection drops, the student sees "That didn't save. Your cans were not 
 
 ### First-donation email
 
-Off until the technology office approves (Config switch, checked on the server against `first_emailed`, never a browser cookie). When on, it goes once per person, ever, after their first donation, and says only: "You've logged [cans] cans under the name [name]. If that wasn't you, email the One Ton Club." No confirm button, no other details. The Done screen shows a "check your school email" note only when the switch is on.
+Built 7 December 2026 (decision 34). Controlled by the Config `first_email` switch, checked on the server against `first_emailed`, never a browser cookie. It goes once per person, ever, after their first donation, from daonetonclub@gmail.com, subject "One Ton Can Drive: your first donation". It says only: "You've logged [cans] cans under the name [name]", in the site's colours and fonts, with a "See the leaderboard" link and "Wasn't you? Email the One Ton Club" (opens a prefilled email with the subject "That wasn't me"). No confirm button; nothing in it changes the Sheet. The done screen says "We also sent a short note to your school email." only when an email actually went. If sending fails, `first_emailed` is cleared so the next donation tries again. Emails can take a couple of minutes to arrive. The club Gmail stars and labels "That wasn't me" emails, and an organizer fixes that row by hand (cans to 0 plus a note, never a deleted row). Editor-only helpers: `allowEmail` (gives the script permission to send) and `whyNoEmail` (explains why someone would or wouldn't get it). Tested by Ben on himself (one email, none the second time) and by Mr. Beck, whose copy went to junk; he has since allow-listed the address. Turning it on for everyone is still to decide: a regular Gmail account can send about 100 emails a day, and anyone past the limit gets theirs on their next donation.
 
 ## 3. The leaderboard
 
@@ -130,10 +133,11 @@ Public and read-only. Works on a phone and a laptop. Every number is computed fr
 - **Pace line:** "[X] lb a day from here reaches [goal] by [end date]. Yesterday the school brought in [Y]." Turns amber when yesterday fell short. Follows the Config end date.
 - **"Everyone brings five":** "There are [student count] of us. If everyone brings 5, we hit the ton." Computed from roster size and goal, never typed in. Counts students only.
 - **Disclosure line** under the tracker: how much of the total came from faculty (and from the money pool, if any pool rows ever count).
+- **Only donors:** the reply lists only people who have logged cans (decision 35). Nobody with nothing logged appears on any public board.
 - **Boards:** Grades, Advisories (with "7 of 12 have donated"), Top students (top 10), Faculty (separate; faculty never count on student, advisory or grade boards). If people are tied for 10th, everyone tied is shown, so the list can run past 10. Tapping a grade opens its advisories; tapping an advisory opens its students. The back link remembers the route.
 - **Contest boards:** one per running contest, from the Contests tab.
 - **Ranking:** ties share a place (standard competition ranking: 1, 2, 2, 4). Places 1 to 3 show as 🥇 🥈 🥉 everywhere, #4 onwards as numbers, and anyone with nothing logged shows "–" instead of a place (decision 29). Tapping a person in the drill-down, Top students, Faculty or a student contest board opens their Find me card, with "← Back" to that board (decision 30). "Move up" messages count to the next distinct total: "2 more cans puts you at #35, past 14 people."
-- **Find me:** its own tab, with a white "Find yourself" card and a pill-shaped search box. Search finds any student or staff member, including those who haven't donated. Shows rank in advisory, grade and school, full donation history, and what it would take to move up. Someone with nothing logged sees "Not on the board yet" and how many cans gets them on.
+- **Find me:** its own tab, with a white "Find yourself" card and a pill-shaped search box. On a phone that has scanned a bin (it has the club code), search finds any student or staff member, including those who haven't donated. On any other phone it finds only people who have logged cans. Shows rank in advisory, grade and school, full donation history, and what it would take to move up. Someone with nothing logged sees "Not on the board yet" and how many cans gets them on.
 - **Live contests box** (from the mockup): running contests with their prize and top 3, then "Coming up & finished" chips. With none: "No contests announced yet." A contest whose end date is before its start date is skipped as a typo.
 - A spinner shows while the page waits on the server.
 - **Names:** first name + last initial unless the Config full-names switch is on. The switch applies everywhere, including Find me.
@@ -147,7 +151,7 @@ Built after the main donation page and leaderboard, in this order. Each is optio
 3. **First-donation email.** Only if the technology office approves (see section 2).
 4. **Hallway screen** at `?tv=1` (decisions 21 and 22), laid out like the v36 mockup's TV screen without the logo. Across the top: "The One Ton Can Drive" with the date stamp under it ("Standings as of Feb 14, day 27 of 45"), and the dark green "lbs donated" box on the right. Then the tracker across the full width. Then three columns, Top students, Advisories and Grades: the top 5 students, the top 5 advisories and every grade with something logged (ties included, at most 8 rows per list, then "+ N more tied at #5"). Each row is a white card with a medal or a round place number, the name, a grey line under it (students: grade and advisory; advisories: grade and number of students; grades: number of students) and the pounds; first place has a gold border. Names follow the privacy switch. It never claims to update live, and doesn't refresh itself. Screenshot sent to the Learning Commons, expected weekly. Not linked anywhere; bookmark it.
 5. ~~**"Give money" page.**~~ Dropped (decision 32): the school doesn't hand donated money to the club, so the site takes no money. Prizes come from donated gift cards; How it works says: "Want to help with prizes? We welcome gift card donations. Give them to Profe Soletro, or email the One Ton Club at daonetonclub@gmail.com."
-6. **How it works page** (`docs/how.html`, added 11 November 2026). The mockup's four steps (canned food only, decision 28), "where it goes" with the food bank, and "where the bins are" from Config. Linked from every page's header and the home page.
+6. **How it works page** (`docs/how.html`, added 11 November 2026). The mockup's four steps (canned food only, decision 28), "where it goes" with the food bank, "Most wanted cans" (`wanted_cans`, "All cans are welcome. These help TABLE NC the most."), and "where the bins are" from Config. The phone remembers the last bins and list seen, so they show at once instead of jumping after a few seconds. Linked from every page's header and the home page.
 7. **Home page** (`docs/index.html`). The title, the date pill, and a white One Ton Tracker card (total, bar with ★ milestones and percent; before launch, "Starts Jan 19 · N days to go"), which opens the leaderboard when tapped. It uses the reply the page already loads, and remembers the last numbers and dates seen so they show at once. Then cards for Log my cans, Leaderboard and "New here? How the drive works", and a Faculty chip.
 
 Not in version one: the `?admin=1` organizer page (the Sheet does this job), a participation leaderboard section, a share card, a recent-donations ticker, a weekly email to advisors, organizer bulk entry, typed-in names.
@@ -184,32 +188,40 @@ Each phase needs its tests passing, and Ben checking it on his phone, before the
 In the order in section 4. Each extra was built, tested and checked by Ben before the next.
 - **Find me: done 8 November 2026.** A Find me tab on the leaderboard searches every student and staff member, including people with nothing donated. The person card shows ranks in advisory, grade and school (staff: the faculty board), pounds so far, donation history, and "N more cans puts you at #X, past Y people." It opens on the person this browser remembers. Server: `personReport` in `apps-script/Standings.js` behind a new `person` action; the leaderboard reply adds the full staff list. Tests: 7 known-answer, 4 browser, 1 live (no emails). Ben checked a donor (Riley) and someone with nothing (Nova Nobody, added to the fake roster by Ben).
 - **Faculty path: done 8 November 2026.** A "Faculty and staff" link under the grade buttons opens the staff list with search. The done screen says "on the faculty board" and shows no advisory. Staff are remembered like students. Tests: 2 browser. Ben logged cans as Pat T., saw #3 to #1 on the faculty board, and Find me opened on Pat.
-- **First-donation email: waiting** on the technology office (Mr. Beck). Test when built: donate from a phone and a laptop under the same name and get exactly one email.
+- **First-donation email: built 7 December 2026** (section 2, decision 34). Ben got exactly one email and none on his second donation; both links work. Mr. Beck tested it too (it landed in junk; he allow-listed the address). Not yet on for everyone.
 - **Hallway screen: done 8 November 2026.** Tests: 4 browser (boards, date stamp and day count, no full names, nothing claims to update live, fits 1920x1080 even with a 20-way tie, starts and final messages). Ben checked it on a laptop.
 - **"Give money" page: dropped** 30 November 2026 (decision 32).
 - **Finishing touches: done 30 November 2026.** Home mini tracker, confetti on "You're in.", the growing tracker bar, and the hallway screen in the mockup's layout. Ben was sent a recorded demo (made-up names) and checked it on his phone.
 
 ### Phase 5: real data and rehearsal (by about December 12)
 **In progress.**
-- **Done:** fake test data archived (`archiveTestData`); real roster imported (`importRoster`: 459 students, 40 advisories, the two advisors who share a last name shown with an initial, e.g. "Smith A." and "Smith B.", decision 25); faculty and staff imported by name only (`importFaculty`, 84, decision 27); QR code and printable sign (`docs/qr-sign.pdf`, made by `tools/make-qr.js`), printed and scanned from across a room; How it works page; the "Unknown action" fix, checked by Ben signed into Google in Chrome; Ben's own test run of every case (`TEST-SCENARIOS.md`) and the fixes from it; practice donations and archive tabs removed by Ben (30 November).
+- **Done:** fake test data archived (`archiveTestData`); real roster imported (`importRoster`: 459 students, 40 advisories, the two advisors who share a last name shown with an initial, e.g. "Smith A." and "Smith B.", decision 25); faculty and staff imported by name only (`importFaculty`, 84, decision 27); QR code and printable sign (`tools/make-qr.js`; the first sign, without a code, was never printed and is in `_to_delete/`; since 9 December the sign carries the club code and is saved only in `reference/signs/`, never on GitHub); How it works page; the "Unknown action" fix, checked by Ben signed into Google in Chrome; Ben's own test run of every case (`TEST-SCENARIOS.md`) and the fixes from it; practice donations and archive tabs removed by Ben (30 November).
 - **Gate:** decision 23's written-approval gate was replaced by decision 24 (in-person approval from the faculty advisor).
-- **Tests:** 110 offline tests (`npm test`). The live tests that log donations now need `FAKE_ROSTER=1` and must not be run against the real roster; the read-only live checks stay. Repository scans for every real student name and email, and every faculty name, found none.
+- **Privacy fix (7 to 9 December):** Mr. Beck showed that the `roster` reply gave anyone online every student's full name, grade and advisory (never emails). Same day: full names off, the roster reply stopped, and the leaderboard and Find me limited to donors (decision 35). A staff member then asked for the site to come down, so it went offline (decision 36). It came back on 9 December after Mr. Beck approved the club-code version (decision 37). Ben checked it on his phone: scanned, logged a can, got the email, and Find me found a non-donor on his phone.
+- **Tests:** 124 offline tests (`npm test`). The live tests that log donations now need `FAKE_ROSTER=1` and must not be run against the real roster; the read-only live checks stay. Repository scans for every real student name and email, and every faculty name, found none.
 - **Still to do:** practice run 1 with club members plus a few non-members (`PRACTICE-RUN.md`); fix what it finds; teach one other member to fix a row; practice run 2 with no new problems.
 
 ### Phase 6: freeze (mid December)
-- Set Config `start_date` to 2027-01-19 (pre-launch and practice donations then stop counting by themselves), then archive those rows; check `end_date`; `first_email` only if approved; fill in bins and contests; print signs (one per bin) and posters; agree the screenshot routine with the Learning Commons; everyone knows their January job. Bug fixes only after this, no new features. See `CHECKLIST.md`.
+- Set Config `start_date` to 2027-01-19 (pre-launch and practice donations then stop counting by themselves), then archive those rows; check `end_date`; decide on `first_email` for everyone; fill in contests; print signs with the club code (one per box: 3 spots, 2 boxes each) and posters; agree the screenshot routine with the Learning Commons; everyone knows their January job. Bug fixes only after this, no new features. See `CHECKLIST.md`.
 
 ## Still waiting on
 
-- Technology office: OK for the first-donation email and allowing daonetonclub@gmail.com through the spam filter. The email would have to send in batches over several days (a regular Gmail account has a daily limit; check the current one when building).
-- Profe Soletro: OK to be named on How it works as the person who takes gift cards (Ben asks).
-- Learning Commons: the slideshow email isn't sent yet (need the name of whoever runs it).
-- Facilities: bin locations.
-- The club: contests and prizes, and who approves prizes.
+- Mr. Beck: whether the leaderboard may show full names again (Ben is asking).
+- Turning the first-donation email on for everyone (Ben and the club decide; about 100 emails a day).
+- Learning Commons: the weekly slide (asked 6 December).
+- TABLE: their final list and anything about the bins.
+- The club: contests and prizes, and who approves prizes; who empties the bins and where full boxes wait.
+- Settled: Profe Soletro takes gift cards and is named on How it works; businesses asking for a tax ID or form are forwarded to the school's business office; bins are STEM and Humanities, Learning Commons and Kirby Gym.
 
 ## What changed
 
 Newest first. Every change to this plan gets a dated line here, saying what changed and why.
+
+- **2 to 9 December 2026, food list, first-donation email and privacy fix (decisions 34 to 37).**
+  - How it works: bins from facilities planning, and a "Most wanted cans" box from TABLE's list (new Config row `wanted_cans`); "don't bring" lines show 🚫. It no longer jumps after a few seconds.
+  - First-donation email built (section 2): the Config switch can name test ids (decision 34); nicer layout in the site's colours with two links and no buttons, as Ben asked.
+  - Mr. Beck found the whole roster was public through the `roster` reply. Full names off, no public reply lists everyone, boards and Find me show donors only (decision 35). Site offline 7 to 9 December (decision 36). Names now load one advisory at a time behind a club code in the QR address, so students still scan and pick grade, advisory and name with nothing to type (decision 37, approved by Mr. Beck). Find me finds non-donors only on a phone that scanned a bin. New Config rows `access_code` and `site_offline`.
+  - Corrected: the first QR sign was never printed (the plan said it was). It is in `_to_delete/`; the new sign with the code lives only in `reference/signs/`.
 
 - **28 November to 1 December 2026, finishing touches and decisions 29 to 33.**
   - Medals 🥇 🥈 🥉 for places 1 to 3, and "–" instead of a place for zero totals (decision 29; before this, everyone at zero showed 🥇). Tapping a person opens their Find me card (decision 30).
