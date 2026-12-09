@@ -78,3 +78,26 @@ test('faculty: one-word names and repeats are problems, by row number only', () 
   assert.deepEqual(r.problems, ['Row 2: needs a first and last name', 'Row 4: same name as row 3']);
   assert.match(facultyFromNames([['Teacher'], ['A B']]).problems[0], /^Missing column/);
 });
+
+test('faculty emails: fills blanks by name, never overwrites, reports the rest by name only', () => {
+  const { facultyEmailMatches } = require('../apps-script/Import.js');
+  const roster = [
+    ['S001', 'Ann Student', 9, 'Maple', 'ann@da.org', 'student', ''],
+    ['F001', 'Pat Teach', '', '', '', 'faculty', ''],
+    ['F002', "Lee O'Staff", '', '', 'keep@da.org', 'faculty', ''],
+    ['F003', 'Kim Coach', '', '', '', 'faculty', ''],
+    ['F004', 'Sam Nobody', '', '', '', 'faculty', ''],
+  ];
+  const file = [['name', 'email'], ['pat  teach', 'Pat.Teach@da.org'], ["Lee OStaff", 'new@da.org'],
+    ['Kim Coach', 'kim@gmail.com'], ['Ann Student', 'x@da.org'], ['Someone Else', 'se@da.org'], ['', '']];
+  const r = facultyEmailMatches(roster, file);
+  assert.deepEqual(r.problems, []);
+  assert.deepEqual(r.updates, [{ index: 1, email: 'pat.teach@da.org' }, { index: 3, email: 'kim@gmail.com' }]);
+  assert.deepEqual(r.alreadyHad, ["Lee O'Staff"]);
+  assert.deepEqual(r.notOnRoster, ['Ann Student', 'Someone Else']);
+  assert.deepEqual(r.notSchool, ['Kim Coach']);
+  assert.deepEqual(r.stillBlank, ['Sam Nobody']);
+  assert.match(facultyEmailMatches(roster, [['name'], ['Pat Teach']]).problems[0], /email/);
+  assert.equal(facultyEmailMatches(roster, [['name', 'email'], ['Pat Teach', 'nope']]).problems.length, 1);
+  assert.equal(facultyEmailMatches(roster, [['name', 'email'], ['Pat Teach', 'a@da.org'], ['Pat Teach', 'b@da.org']]).problems.length, 1);
+});

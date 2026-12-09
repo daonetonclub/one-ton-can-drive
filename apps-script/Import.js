@@ -94,6 +94,37 @@ function facultyFromNames(rows) {
            problems: problems, counts: { faculty: names.length } };
 }
 
+// Faculty emails (for the first-donation email): a file with "name" and
+// "email" columns, matched to the Roster's faculty rows by name. Only fills
+// blank email cells; never changes an email that is already there. The
+// results name people, never their addresses.
+function facultyEmailMatches(rosterRows, fileRows) {
+  var norm = function (n) { return String(n == null ? '' : n).toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim(); };
+  var header = (fileRows[0] || []).map(function (h) { return String(h).trim().toLowerCase(); });
+  var nameCol = header.indexOf('name'), emailCol = header.indexOf('email');
+  if (nameCol === -1 || emailCol === -1) return { updates: [], problems: ['The tab needs a "name" and an "email" column in row 1'] };
+  var faculty = {};
+  rosterRows.forEach(function (row, i) {
+    if (String(row[5]).trim().toLowerCase() === 'faculty') faculty[norm(row[1])] = { index: i, name: String(row[1]), email: String(row[4] || '').trim() };
+  });
+  var r = { updates: [], alreadyHad: [], notOnRoster: [], notSchool: [], problems: [], stillBlank: [] };
+  var given = {};
+  fileRows.slice(1).forEach(function (row, i) {
+    var name = String(row[nameCol] == null ? '' : row[nameCol]).trim(), email = String(row[emailCol] == null ? '' : row[emailCol]).trim().toLowerCase();
+    if (!name && !email) return;
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(email)) { r.problems.push('Row ' + (i + 2) + ' (' + name + '): not an email address'); return; }
+    var f = faculty[norm(name)];
+    if (!f) { r.notOnRoster.push(name); return; }
+    if (given[norm(name)]) { r.problems.push('Row ' + (i + 2) + ' (' + name + '): listed twice'); return; }
+    given[norm(name)] = true;
+    if (!/@da\.org$/.test(email)) r.notSchool.push(f.name);
+    if (f.email) { r.alreadyHad.push(f.name); return; }
+    r.updates.push({ index: f.index, email: email });
+  });
+  Object.keys(faculty).forEach(function (k) { if (!faculty[k].email && !given[k]) r.stillBlank.push(faculty[k].name); });
+  return r;
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { rosterFromRegistrar: rosterFromRegistrar, facultyFromNames: facultyFromNames };
+  module.exports = { rosterFromRegistrar: rosterFromRegistrar, facultyFromNames: facultyFromNames, facultyEmailMatches: facultyEmailMatches };
 }

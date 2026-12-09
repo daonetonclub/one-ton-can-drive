@@ -221,6 +221,28 @@ function importFaculty() {
   console.log('Added ' + result.counts.faculty + ' faculty and staff after ' + existing.length + ' students.');
 }
 
+// Ben runs this from the editor. Paste the faculty "name,email" file into a
+// tab named _import_faculty_emails first. Fills only blank Roster emails.
+function importFacultyEmails() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var source = ss.getSheetByName('_import_faculty_emails');
+  if (!source) throw new Error('Stopped: no tab named _import_faculty_emails. Make it and paste the file in first.');
+  var roster = tab(TAB.roster);
+  var rows = bodyRows(roster);
+  var r = facultyEmailMatches(rows, source.getDataRange().getValues());
+  if (r.problems.length) {
+    r.problems.forEach(function (p) { console.log(p); });
+    throw new Error('Stopped: ' + r.problems.length + ' problems (listed above). Nothing was written.');
+  }
+  var emailCol = ROSTER_COLUMNS.indexOf('email') + 1;
+  r.updates.forEach(function (u) { roster.getRange(u.index + 2, emailCol).setValue(u.email); });
+  CacheService.getScriptCache().remove(CACHE_KEY);
+  console.log('Filled ' + r.updates.length + ' faculty emails. Already had one (left alone): ' + r.alreadyHad.length + '.');
+  if (r.notOnRoster.length) console.log('In the file but not on the Roster (skipped): ' + r.notOnRoster.join(', '));
+  if (r.stillBlank.length) console.log('On the Roster with no email in the file: ' + r.stillBlank.join(', '));
+  if (r.notSchool.length) console.log('Not a da.org address, check these: ' + r.notSchool.join(', '));
+}
+
 function makeTab(ss, name, columns) {
   var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sheet.getLastRow() === 0) {
