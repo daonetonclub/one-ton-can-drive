@@ -38,7 +38,7 @@ require('fs').mkdirSync(DOCS, { recursive: true });
     <h1>The One Ton <em>Can Drive</em></h1>
     <div class="qr">${svg}</div>
     <p class="step">Dropped cans in the bin? Scan to log them.</p>
-    <p class="note">Takes about fifteen seconds. Cases are fine. Count every can inside: a case of 12 is 12 cans.</p>
+    <p class="note">Takes about fifteen seconds. Cases are fine. Count every can inside: a case of 12 is 12 cans, about 12 lbs.</p>
   </body></html>`;
   const browser = await chromium.launch();
   const page = await browser.newPage();
