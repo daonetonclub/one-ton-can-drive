@@ -57,7 +57,7 @@ Settings changed without touching code.
 | Goal | 2,000 lb |
 | Milestones | 500, 1,000, 1,500, 2,000 |
 | Pounds per can | 1 (correct after the food bank weighs the first pickup) |
-| Full names | `full_names`: **Off** since 7 December (decision 35), so the public boards show "Ben M.". Ben would like full names back; he is asking Mr. Beck first. The name picker on the donation page always shows full names. |
+| Full names | `full_names`: **Off** (decisions 35 and 38), so the public boards show "Ben M.". The technology office asked to keep the last initial, because some families have special privacy requirements with the school. The name picker on the donation page shows full names, behind the club code. |
 | First-donation email | `first_email`: TRUE (everyone), FALSE or blank (no one), or a list of ids such as `F007, S123` to test with only those people (decision 34). Now set to test ids only. |
 | Bin locations | `bin_locations`: one bin per line in the cell (Ctrl+Enter / Cmd+Enter), detail after a dash. Now: STEM and Humanities Building, Learning Commons, Kirby Gym, with two boxes side by side at each. Shown on How it works. |
 | Most wanted cans | `wanted_cans`: one line per item, shown on How it works as "Most wanted cans" with 🥫. Lines starting with No, Please skip, Skip, Don't or Do not get 🚫 instead. Now TABLE's list (December 2026): tuna or chicken, vegetables, beans and tomato sauce, all low or no sodium, and fruit with no added sugar, plus "No glass jars" and a "Please skip" line. |
@@ -206,7 +206,6 @@ In the order in section 4. Each extra was built, tested and checked by Ben befor
 
 ## Still waiting on
 
-- Mr. Beck: whether the leaderboard may show full names again (Ben is asking).
 - Turning the first-donation email on for everyone (Ben and the club decide; about 100 emails a day).
 - Learning Commons: the weekly slide (asked 6 December).
 - TABLE: their final list and anything about the bins.
@@ -216,6 +215,8 @@ In the order in section 4. Each extra was built, tested and checked by Ben befor
 ## What changed
 
 Newest first. Every change to this plan gets a dated line here, saying what changed and why.
+
+- **9 December 2026 (evening).** Full names stay off on public boards (decision 38). Faculty emails added to the Roster from the school directory with `importFacultyEmails` (fills blanks by name only); two staff missing from the first faculty import were added by hand and a placeholder entry removed.
 
 - **2 to 9 December 2026, food list, first-donation email and privacy fix (decisions 34 to 37).**
   - How it works: bins from facilities planning, and a "Most wanted cans" box from TABLE's list (new Config row `wanted_cans`); "don't bring" lines show 🚫. It no longer jumps after a few seconds.
