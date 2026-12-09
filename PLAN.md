@@ -216,7 +216,7 @@ In the order in section 4. Each extra was built, tested and checked by Ben befor
 
 Newest first. Every change to this plan gets a dated line here, saying what changed and why.
 
-- **10 December 2026.** Cases are allowed in the bins. The cans screen and the sign now say "Cases are fine. Count every can inside: a case of 12 is 12 cans, about 12 lbs." instead of "Take cans out of the case first" (Ben's choice; each can is still one can, and one pound at the current `pounds_per_can`). The first-donation email is approved for launch (decision 40).
+- **10 December 2026.** Cases are allowed in the bins. The cans screen and the sign now say "Cases are fine. Every can is a pound: a case of 12 is 12 lbs." instead of "Take cans out of the case first" (Ben's choice; each can is still one can, and one pound at the current `pounds_per_can`). The first-donation email is approved for launch (decision 40).
 
 - **9 December 2026 (evening).** Full names stay off on public boards (decision 38). Faculty emails added to the Roster from the school directory with `importFacultyEmails` (fills blanks by name only); two staff missing from the first faculty import were added by hand and a placeholder entry removed.
 
