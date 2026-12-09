@@ -6,7 +6,7 @@ window.ONE_TON = {
   // OFFLINE (7 December 2026): the school asked us to take the site down
   // until student names are handled privately (decision 35). While true,
   // every page shows only the notice below and asks the server for nothing.
-  offline: true
+  offline: false
 };
 
 if (window.ONE_TON.offline) {
