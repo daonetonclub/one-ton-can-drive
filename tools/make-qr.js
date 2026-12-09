@@ -1,13 +1,20 @@
-// Makes the one QR code for every bin (Phase 5): docs/qr.png, plus a
-// printable one-page sign, docs/qr-sign.pdf. Run: node tools/make-qr.js
-// The code only holds the public donation address.
+// Makes the one QR code for every bin, plus a printable one-page sign.
+// Run: node tools/make-qr.js CLUBCODE   (the access_code from the Config tab)
+// The QR address carries the club code (decision 37), so the files go to
+// reference/signs/, which is git-ignored. Never put them in docs/ or GitHub.
 
 const QRCode = require('qrcode');
 const { chromium } = require('playwright');
 const path = require('path');
 
-const URL_ = 'https://daonetonclub.github.io/one-ton-can-drive/donate.html';
-const DOCS = path.join(__dirname, '..', 'docs');
+const CODE = String(process.argv[2] || '').trim();
+if (!/^[A-Za-z0-9]{6,}$/.test(CODE)) {
+  console.error('Give the club code: node tools/make-qr.js CLUBCODE (letters and numbers, 6 or more)');
+  process.exit(1);
+}
+const URL_ = 'https://daonetonclub.github.io/one-ton-can-drive/donate.html#c=' + CODE;
+const DOCS = path.join(__dirname, '..', 'reference', 'signs');
+require('fs').mkdirSync(DOCS, { recursive: true });
 
 (async () => {
   // High error correction, so a scuffed or partly covered code still scans.
@@ -38,5 +45,5 @@ const DOCS = path.join(__dirname, '..', 'docs');
   await page.setContent(html, { waitUntil: 'networkidle' });
   await page.pdf({ path: path.join(DOCS, 'qr-sign.pdf'), format: 'Letter', printBackground: true });
   await browser.close();
-  console.log('Wrote docs/qr.png and docs/qr-sign.pdf for ' + URL_);
+  console.log('Wrote reference/signs/qr.png and reference/signs/qr-sign.pdf (club code inside; never commit them).');
 })();

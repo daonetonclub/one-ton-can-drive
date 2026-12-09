@@ -8,7 +8,7 @@
 
 - [ ] Pick 5 to 10 students, ideally from **different grades and advisories**, and at least **one teacher** if you can.
 - [ ] Tell them: bring a few cans and your phone, and your name will show on the leaderboard.
-- [ ] Print **one sign** (docs/qr-sign.pdf) and tape it to a bin or a box.
+- [ ] Print **one sign** (the one with the club code, from Claude or `reference/signs/qr-sign.pdf`) and tape it to a bin or a box.
 - [ ] Check the site loads: **https://daonetonclub.github.io/one-ton-can-drive/**
 - [ ] Have a laptop open on the **leaderboard** to watch it change.
 

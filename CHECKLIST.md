@@ -37,7 +37,7 @@ Tick things off as you go. Claude helps with every step marked 🤖.
 - [ ] Contests tab: one row per contest with dates, who's in it, and its prize. These can also be added during the drive.
 
 **Printing and people**
-- [ ] One sign per bin (docs/qr-sign.pdf), plus posters
+- [ ] One sign per box (`node tools/make-qr.js CLUBCODE` makes `reference/signs/qr-sign.pdf`, with the club code inside; never upload it), plus posters
 - [ ] Hallway screenshot routine: who takes it, which day, and how it gets to the Learning Commons
 - [ ] Everyone in the club knows their January job before break
 - [ ] From now on: bug fixes only, no new features
