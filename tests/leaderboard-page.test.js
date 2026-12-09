@@ -9,6 +9,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const S = require('../apps-script/Standings.js');
+const R = require('../apps-script/Rules.js');
+const CODE = 'TESTCODE';
 
 const DOCS = path.join(__dirname, '..', 'docs');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
@@ -40,8 +42,16 @@ function configFor(options) {
 // The pretend server: the same functions the real one runs, on the test data.
 function answer(body, options) {
   const { o, config } = configFor(options);
+  // Like the real server: without the club code, only people who have
+  // logged cans can be looked up, and searching everyone needs the code.
   if (body.action === 'person') {
-    return S.personReport(donations, roster, config, body.person) || { ok: false, error: 'unknown_person' };
+    const report = S.personReport(donations, roster, config, body.person);
+    if (!report || (!(report.totalCans > 0) && !R.codeOk(CODE, body.code))) return { ok: false, error: 'unknown_person' };
+    return report;
+  }
+  if (body.action === 'search') {
+    if (!R.codeOk(CODE, body.code)) return { ok: false, error: 'code' };
+    return { ok: true, people: R.searchRoster(roster, body.q) };
   }
   return Object.assign(S.buildLeaderboard(donations, roster, config, o.contests, day(0)), { asOf: new Date().toISOString() });
 }
@@ -207,6 +217,29 @@ test('Find me: someone with nothing donated is not listed (the roster stays priv
   assert.equal(await page.locator('#findme-results button').count(), 0);
   assert.equal(await page.locator('#findme-results li').textContent(), 'No one by that name has logged cans yet. Try fewer letters.');
   await context.close();
+});
+
+test('Find me on a phone that scanned a bin: finds someone with nothing donated, with a way up', async () => {
+  const { page, context } = await open();
+  await page.evaluate(code => localStorage.setItem('oneTon.code', code), CODE);
+  await page.getByRole('tab', { name: 'Find me' }).click();
+  await page.fill('#findme-input', 'di');
+  await page.locator('#findme-results button').first().waitFor();
+  assert.deepEqual(await page.locator('#findme-results .name').allTextContents(), ['Di Dunn']);
+  await page.locator('#findme-results button').first().click();
+  await page.locator('#card-name', { hasText: 'Di D.' }).waitFor();
+  assert.equal(await page.locator('#card-total').textContent(), '0 lb so far');
+  assert.deepEqual(await page.locator('#card-ranks li').allTextContents(), ['Not on the board yet.']);
+  assert.equal(await page.locator('#card-moveup').textContent(), 'Log 2 cans to get on the board at #5.');
+  await context.close();
+});
+
+test('search across everyone needs 2 letters and gives at most 10 names, never emails', () => {
+  const many = Array.from({ length: 25 }, (_, i) => ({ id: 'x' + i, name: 'Sam Test' + i, type: 'student', grade: 9, advisory: 'Maple', email: 'x@example.com' }));
+  assert.deepEqual(R.searchRoster(many, 's'), []);
+  const found = R.searchRoster(many, 'sam');
+  assert.equal(found.length, 10);
+  assert.equal(found.some(p => 'email' in p), false);
 });
 
 test('Find me: a donor sees history, newest first, and the next-distinct-total line', async () => {

@@ -141,9 +141,21 @@ function rosterSlice(roster, grade, advisory) {
     .sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
 }
 
+// Find me on a phone that has the club code: search everyone by name, so a
+// student can find themselves before donating. At least 2 letters, at most
+// 10 results, never emails.
+function searchRoster(roster, query) {
+  var q = String(query || '').trim().toLowerCase();
+  if (q.length < 2) return [];
+  return roster.filter(function (p) {
+    return (p.type === 'student' || p.type === 'faculty') && p.name.toLowerCase().indexOf(q) !== -1;
+  }).sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; }).slice(0, 10)
+    .map(function (p) { return { id: p.id, name: p.name, grade: p.grade, advisory: p.advisory, type: p.type }; });
+}
+
 if (typeof module !== 'undefined') {
   module.exports = { checkCans: checkCans, checkOpen: checkOpen, flagReason: flagReason,
-    codeOk: codeOk, rosterGroups: rosterGroups, rosterSlice: rosterSlice,
+    codeOk: codeOk, searchRoster: searchRoster, rosterGroups: rosterGroups, rosterSlice: rosterSlice,
     parseFirstEmail: parseFirstEmail, shouldFirstEmail: shouldFirstEmail, firstEmailMessage: firstEmailMessage,
     MAX_CANS: MAX_CANS, FLAG_CANS: FLAG_CANS };
 }

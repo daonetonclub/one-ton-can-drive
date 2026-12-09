@@ -357,19 +357,50 @@
     drawResults($('findme-input').value);
   }
 
+  var searchTimer = null, searchFor = '';
+  function clubCode() {
+    try { return localStorage.getItem('oneTon.code') || ''; } catch (e) { return ''; }
+  }
+
   function drawResults(search) {
     var list = $('findme-results');
     list.innerHTML = '';
     var q = search.trim().toLowerCase();
+    searchFor = '';
     if (!q) return;
     var people = data.students.map(function (p) { return { id: p.id, name: p.name, meta: p.advisory + ' · Grade ' + p.grade }; })
       .concat((data.staff || []).map(function (p) { return { id: p.id, name: p.name, meta: 'Faculty and staff' }; }));
     var found = people.filter(function (p) { return p.name.toLowerCase().indexOf(q) !== -1; })
       .sort(function (a, b) { return a.name.localeCompare(b.name); }).slice(0, 30);
+    // A phone that scanned a bin also searches everyone (decision 37), so a
+    // student can find themselves before donating.
+    var everyone = clubCode() && q.length >= 2;
+    if (everyone) {
+      searchFor = q;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        api({ action: 'search', code: clubCode(), q: q }).then(function (r) {
+          if (searchFor !== q) return;
+          var have = {};
+          found.forEach(function (p) { have[p.id] = true; });
+          var more = (r.ok ? r.people || [] : []).filter(function (p) { return !have[p.id]; }).map(function (p) {
+            return { id: p.id, name: p.name, meta: p.type === 'faculty' ? 'Faculty and staff' : p.advisory + ' · Grade ' + p.grade };
+          });
+          drawFound(found.concat(more).sort(function (x, y) { return x.name.localeCompare(y.name); }),
+            'No one by that name. Try fewer letters.');
+        }).catch(function () { if (searchFor === q) drawFound(found); });
+      }, 300);
+    }
+    drawFound(found, everyone ? 'Searching…' : null);
+  }
+
+  function drawFound(found, emptyText) {
+    var list = $('findme-results');
+    list.innerHTML = '';
     if (!found.length) {
       var none = document.createElement('li');
       none.className = 'muted';
-      none.textContent = 'No one by that name has logged cans yet. Try fewer letters.';
+      none.textContent = emptyText || 'No one by that name has logged cans yet. Try fewer letters.';
       list.appendChild(none);
     }
     found.forEach(function (p) {
@@ -395,7 +426,7 @@
     ['card-where', 'card-total', 'card-moveup'].forEach(function (k) { $(k).textContent = ''; });
     $('card-ranks').innerHTML = '';
     $('card-history').innerHTML = '';
-    api({ action: 'person', person: id }).then(function (r) {
+    api({ action: 'person', person: id, code: clubCode() }).then(function (r) {
       if (askedFor !== id) return;           // a newer card was opened meanwhile
       if (!r.ok) { cardFor = null; return drawFindMe(); }
       drawCard(r);

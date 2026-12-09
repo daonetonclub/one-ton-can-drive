@@ -41,7 +41,8 @@ function route(params) {
       case 'donate':
         if (!codeOk(readConfig().accessCode, params.code)) return BAD_CODE;
         return submitDonation(params.person, params.cans, params.request);
-      case 'person': return getPerson(params.person);
+      case 'person': return getPerson(params.person, params.code);
+      case 'search': return searchPeople(params.code, params.q);
       default: return { ok: false, error: 'bad_request', message: 'Unknown action.' };
     }
   } catch (err) {
@@ -74,12 +75,23 @@ function getRoster(code, grade, advisory) {
 }
 
 // Find me: one person's ranks, history and move-up line. No emails.
-function getPerson(personId) {
-  var report = personReport(readDonations(), readRoster(), readConfig(), String(personId || '').trim());
-  // Only people who have logged cans can be looked up, so stepping through
-  // ids can't list the roster.
-  if (!report || !(report.totalCans > 0)) return { ok: false, error: 'unknown_person', message: 'We could not find that name.' };
+function getPerson(personId, code) {
+  var config = readConfig();
+  var report = personReport(readDonations(), readRoster(), config, String(personId || '').trim());
+  // Without the club code, only people who have logged cans can be looked
+  // up, so stepping through ids can't list the roster. With it (a phone
+  // that scanned a bin), anyone can be, so students can find themselves
+  // before donating (decision 37).
+  if (!report || (!(report.totalCans > 0) && !codeOk(config.accessCode, code))) {
+    return { ok: false, error: 'unknown_person', message: 'We could not find that name.' };
+  }
   return report;
+}
+
+// Find me search across everyone, only with the club code.
+function searchPeople(code, query) {
+  if (!codeOk(readConfig().accessCode, code)) return BAD_CODE;
+  return { ok: true, people: searchRoster(readRoster(), query) };
 }
 
 // Where a person and their advisory stand, for the success screen.
