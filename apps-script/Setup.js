@@ -243,6 +243,21 @@ function importFacultyEmails() {
   if (r.notSchool.length) console.log('Not a da.org address, check these: ' + r.notSchool.join(', '));
 }
 
+// Ben runs this from the editor: fills each advisor's Roster advisory cell
+// by matching the student advisories to faculty last names. Only fills blank
+// cells; anything unclear is listed for Ben to type by hand.
+function markAdvisors() {
+  var roster = tab(TAB.roster);
+  var rows = bodyRows(roster);
+  var r = advisorMatches(rows);
+  var col = ROSTER_COLUMNS.indexOf('advisory') + 1;
+  r.updates.forEach(function (u) { roster.getRange(u.index + 2, col).setValue(u.advisory); });
+  CacheService.getScriptCache().remove(CACHE_KEY);
+  console.log('Marked ' + r.updates.length + ' advisors.' + (r.already.length ? ' Already marked: ' + r.already.length + '.' : ''));
+  if (r.unclear.length) console.log('Not sure, type these by hand: ' + r.unclear.join(' | '));
+  if (r.none.length) console.log('No faculty member with this last name: ' + r.none.join(', '));
+}
+
 // Ben runs this from the editor after typing advisors' advisories into the
 // Roster (decision 44). Lists each advisor and whether the name matches a
 // student advisory exactly. A typo means their cans count only on the

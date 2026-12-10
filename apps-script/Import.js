@@ -125,6 +125,41 @@ function facultyEmailMatches(rosterRows, fileRows) {
   return r;
 }
 
+// Advisors (decision 44): each student advisory is the advisor's last name,
+// with a first initial when two advisors share one ("Smith A."). Match each
+// advisory to exactly one faculty member; anything unclear is left for Ben.
+function advisorMatches(rosterRows) {
+  var norm = function (s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); };
+  var faculty = [], advisories = {};
+  rosterRows.forEach(function (row, i) {
+    var type = String(row[5]).trim().toLowerCase();
+    if (type === 'faculty') faculty.push({ index: i, name: String(row[1]).trim(), advisory: String(row[3] || '').trim() });
+    else if (type === 'student' && String(row[3]).trim()) advisories[String(row[3]).trim()] = true;
+  });
+  var r = { updates: [], already: [], unclear: [], none: [] };
+  Object.keys(advisories).sort().forEach(function (adv) {
+    if (faculty.some(function (f) { return f.advisory === adv; })) { r.already.push(adv); return; }
+    var m = /^(.*?)\s+([A-Za-z])\.?$/.exec(adv);
+    var last = norm(m && m[1].length > 1 ? m[1] : adv), initial = m && m[1].length > 1 ? m[2].toLowerCase() : '';
+    var hits = faculty.filter(function (f) {
+      var n = norm(f.name), parts = n.split(' ');
+      var endsWith = n === last || n.slice(-(last.length + 1)) === ' ' + last;
+      return endsWith && (!initial || parts[0].charAt(0) === initial);
+    });
+    // Prefer a plain last name over a longer one that merely ends the same way
+    // ("Smith" over "Garcia Smith").
+    if (hits.length > 1) {
+      var exact = hits.filter(function (f) { var p = norm(f.name).split(' '); return p.length === 2 || norm(p.slice(1).join(' ')) === last; });
+      if (exact.length === 1) hits = exact;
+    }
+    if (hits.length === 1 && !hits[0].advisory) r.updates.push({ index: hits[0].index, advisory: adv, name: hits[0].name });
+    else if (hits.length === 0) r.none.push(adv);
+    else r.unclear.push(adv + ' (' + hits.map(function (f) { return f.name + (f.advisory ? ', already ' + f.advisory : ''); }).join('; ') + ')');
+  });
+  return r;
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { rosterFromRegistrar: rosterFromRegistrar, facultyFromNames: facultyFromNames, facultyEmailMatches: facultyEmailMatches };
+  module.exports = { rosterFromRegistrar: rosterFromRegistrar, facultyFromNames: facultyFromNames, facultyEmailMatches: facultyEmailMatches,
+    advisorMatches: advisorMatches };
 }

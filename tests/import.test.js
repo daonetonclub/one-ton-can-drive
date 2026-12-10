@@ -101,3 +101,24 @@ test('faculty emails: fills blanks by name, never overwrites, reports the rest b
   assert.equal(facultyEmailMatches(roster, [['name', 'email'], ['Pat Teach', 'nope']]).problems.length, 1);
   assert.equal(facultyEmailMatches(roster, [['name', 'email'], ['Pat Teach', 'a@da.org'], ['Pat Teach', 'b@da.org']]).problems.length, 1);
 });
+
+test('advisors: matched by last name, initials for shared names, unclear ones left for Ben', () => {
+  const { advisorMatches } = require('../apps-script/Import.js');
+  const S = (adv) => ['S', 'Kid ' + adv, 9, adv, '', 'student', ''];
+  const F = (name, adv) => ['F', name, '', adv || '', '', 'faculty', ''];
+  const r = advisorMatches([S('Maple'), S('Smith A.'), S('Smith B.'), S('Oak'), S('Elm'), S('Nobody'), S('de Pine'),
+    F('Pat Maple'), F('Ann Smith'), F('Bo Smith'), F('Cy Oak', 'Oak'), F('Jo Elm'), F('Kay Elm'), F('Lu de Pine')]);
+  assert.deepEqual(Object.fromEntries(r.updates.map(u => [u.advisory, u.name])),
+    { 'Maple': 'Pat Maple', 'Smith A.': 'Ann Smith', 'Smith B.': 'Bo Smith', 'de Pine': 'Lu de Pine' });
+  assert.deepEqual(r.already, ['Oak']);
+  assert.deepEqual(r.none, ['Nobody']);
+  assert.deepEqual(r.unclear, ['Elm (Jo Elm; Kay Elm)']);
+  // A plain last name beats a longer one that only ends the same way.
+  const r2 = advisorMatches([S('Smith'), F('Dee Smith'), F('Mia Garcia Smith')]);
+  assert.deepEqual(r2.updates.map(u => u.name), ['Dee Smith']);
+  // Two advisors named Fir: the first initial picks the right one.
+  const r3 = advisorMatches([S('Fir A.'), S('Fir M.'), F('Ann Fir'), F('Max Fir')]);
+  assert.deepEqual(Object.fromEntries(r3.updates.map(u => [u.advisory, u.name])), { 'Fir A.': 'Ann Fir', 'Fir M.': 'Max Fir' });
+  // A plain "Fir" with two faculty named Fir is left for Ben to pick.
+  assert.deepEqual(advisorMatches([S('Fir'), F('Ann Fir'), F('Max Fir')]).unclear, ['Fir (Ann Fir; Max Fir)']);
+});
