@@ -105,14 +105,18 @@ function readRoster() {
   }).filter(function (p) { return p.id && p.name; });
 }
 
-// Every donation row. A row zeroed or blanked by hand simply counts as nothing.
-function readDonations() {
+// Every donation row that counts. A row zeroed or blanked by hand simply
+// counts as nothing, and a big one counts only once "reviewed" is ticked
+// (decision 43). includeHeld: also the big ones still waiting, for the
+// rapid-entries check.
+function readDonations(includeHeld) {
   return bodyRows(tab(TAB.donations)).map(function (row) {
     var time = row[0] instanceof Date ? row[0] : new Date(row[0]);
     return { timestamp: time.getTime(), day: dayKey(time), personId: String(row[1]).trim(),
-             cans: Number(row[3]) || 0, source: String(row[4]).trim().toLowerCase() };
+             cans: Number(row[3]) || 0, source: String(row[4]).trim().toLowerCase(), reviewed: row[7] === true };
   }).filter(function (d) {
     // Pool rows are added by hand and may have no person.
-    return (d.personId || d.source === 'pool') && d.cans > 0 && !isNaN(d.timestamp);
+    if (!((d.personId || d.source === 'pool') && d.cans > 0 && !isNaN(d.timestamp))) return false;
+    return includeHeld || d.source === 'pool' || countsNow(d.cans, d.reviewed);
   });
 }

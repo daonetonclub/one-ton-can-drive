@@ -127,7 +127,7 @@ function submitDonation(personId, cansValue, requestId) {
   // The flag looks at this person's recent entries. It is a soft check, so it
   // is read before the lock.
   var now = new Date();
-  var recent = readDonations()
+  var recent = readDonations(true)
     .filter(function (d) { return d.personId === person.id; })
     .map(function (d) { return d.timestamp; });
   var flag = flagReason(check.cans, now.getTime(), recent);
@@ -156,10 +156,11 @@ function submitDonation(personId, cansValue, requestId) {
 
   // "After" is the log as it now stands. "Before" is exactly that log without
   // this donation, so the two numbers always compare the same moment.
+  var held = !countsNow(check.cans, false);
   var afterLog = readDonations();
   var mine = -1;
   afterLog.forEach(function (d, i) {
-    if (d.personId !== person.id || d.cans !== check.cans) return;
+    if (held || d.personId !== person.id || d.cans !== check.cans) return;
     if (mine === -1 || Math.abs(d.timestamp - now.getTime()) < Math.abs(afterLog[mine].timestamp - now.getTime())) mine = i;
   });
   var beforeLog = afterLog.filter(function (d, i) { return i !== mine; });
@@ -169,6 +170,7 @@ function submitDonation(personId, cansValue, requestId) {
   var result = {
     ok: true,
     cans: check.cans,
+    held: held,
     poundsPerCan: config.poundsPerCan,
     name: displayName(person.name, config.fullNames),
     before: { rank: before.me.rank, total: before.me.total },

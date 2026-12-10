@@ -58,7 +58,7 @@ function fakeServer(options) {
       reply = { ok: true, cans: body.cans, poundsPerCan: 1, name: person.name,
                 before: { rank: 4, total: 3 }, after: { rank: 2, total: 3 + body.cans }, passed: 2,
                 advisory: person.advisory ? { name: person.advisory, rank: 1, total: 12, donors: 2, size: 2 } : null,
-                emailed: !!o.emailed };
+                emailed: !!o.emailed, held: Number(body.cans) >= 25 };
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply) });
   }
@@ -790,4 +790,19 @@ test('confetti bursts on "You\'re in." and is cleaned up; none with reduced moti
   await p2.locator('#screen-done').waitFor();
   assert.equal(await p2.locator('canvas.confetti').count(), 0);
   await ctx2.close();
+});
+
+test('a big donation (25+) says it counts once the club checks it, with no rank change (decision 43)', async () => {
+  const { page, context } = await open();
+  await pickAvery(page);
+  await page.fill('#cans', '30');
+  await page.click('#submit');
+  await page.click('[data-action=confirm-yes]');
+  await page.locator('#screen-done').waitFor();
+  assert.equal(await page.locator('#done-summary').textContent(),
+    "30 cans logged for Avery T. They'll count on the leaderboard once the club checks them.");
+  const facts = await page.locator('#done-facts').innerText();
+  assert.match(facts, /checked by the club first/);
+  assert.doesNotMatch(facts, /moved|passed|advisory is/);
+  await context.close();
 });

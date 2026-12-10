@@ -89,3 +89,11 @@ test('email after every donation: first, again, or none (decision 42)', () => {
   assert.doesNotMatch(m.htmlBody, /Your first/);
   assert.equal(R.firstEmailMessage('Avery Testwell', 6).subject, 'One Ton Can Drive: your first donation', 'first email unchanged');
 });
+
+test('big donations wait for "reviewed" (decision 43)', () => {
+  assert.equal(R.countsNow(24, false), true);
+  assert.equal(R.countsNow(25, false), false);
+  assert.equal(R.countsNow(50, ''), false);
+  assert.equal(R.countsNow(25, true), true);
+  assert.equal(R.countsNow(3, false), true, 'small ones count even if flagged for rapid entries');
+});

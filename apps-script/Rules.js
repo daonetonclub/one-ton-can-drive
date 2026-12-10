@@ -29,6 +29,13 @@ function checkOpen(today, startDay, endDay) {
 
 // Why a new entry should be flagged, or "" if it shouldn't.
 // recentTimes: this person's earlier entry times (ms) in the last few minutes.
+// Big donations wait for a check (decision 43): 25 or more cans count only
+// once an organizer ticks "reviewed" in the Donations tab. Smaller ones count
+// at once, even when flagged for rapid entries.
+function countsNow(cans, reviewed) {
+  return Number(cans) < FLAG_CANS || reviewed === true;
+}
+
 function flagReason(cans, nowMs, recentTimes) {
   if (cans >= FLAG_CANS) return '25+ cans';
   var windowStart = nowMs - RAPID_MINUTES * 60000;
@@ -169,5 +176,5 @@ if (typeof module !== 'undefined') {
   module.exports = { checkCans: checkCans, checkOpen: checkOpen, flagReason: flagReason,
     codeOk: codeOk, searchRoster: searchRoster, rosterGroups: rosterGroups, rosterSlice: rosterSlice,
     parseFirstEmail: parseFirstEmail, shouldFirstEmail: shouldFirstEmail, emailKind: emailKind, firstEmailMessage: firstEmailMessage,
-    MAX_CANS: MAX_CANS, FLAG_CANS: FLAG_CANS };
+    countsNow: countsNow, MAX_CANS: MAX_CANS, FLAG_CANS: FLAG_CANS };
 }

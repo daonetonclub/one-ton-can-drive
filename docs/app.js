@@ -328,17 +328,19 @@
   function showDone(r) {
     lastDone = { cans: r.cans, name: r.name, at: new Date() };
     var name = /\.$/.test(r.name) ? r.name : r.name + '.';
-    $('done-summary').textContent = r.cans + (r.cans === 1 ? ' can' : ' cans') + ' counted for ' + name +
-      " You're already on the leaderboard.";
+    $('done-summary').textContent = r.held
+      ? r.cans + ' cans logged for ' + name + " They'll count on the leaderboard once the club checks them."
+      : r.cans + (r.cans === 1 ? ' can' : ' cans') + ' counted for ' + name + " You're already on the leaderboard.";
     var facts = [];
-    if (r.before && r.after) {
+    if (r.held) facts.push('Big donations are checked by the club first, usually within a day or two.');
+    else if (r.before && r.after) {
       var board = me && !me.advisory ? ' on the faculty board' : '';
       if (r.before.total === 0) facts.push("You're on the board at #" + r.after.rank + board + '.');
       else if (r.after.rank < r.before.rank) facts.push('You moved from #' + r.before.rank + ' to #' + r.after.rank + board + '.');
       else facts.push("You're at #" + r.after.rank + board + '.');
     }
-    if (r.passed > 0) facts.push('You passed ' + r.passed + (r.passed === 1 ? ' person.' : ' people.'));
-    if (r.advisory) {
+    if (!r.held && r.passed > 0) facts.push('You passed ' + r.passed + (r.passed === 1 ? ' person.' : ' people.'));
+    if (r.advisory && !r.held) {
       var lb = Math.round(r.advisory.total * (r.poundsPerCan || 1));
       facts.push(r.advisory.name + ' advisory is #' + r.advisory.rank + ' with ' + lb + (lb === 1 ? ' lb. ' : ' lbs. ') +
         r.advisory.donors + ' of ' + r.advisory.size + ' have donated.');
