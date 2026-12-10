@@ -71,3 +71,21 @@ test('first email: the name, the cans, a leaderboard link and who to contact', (
   assert.doesNotMatch(m.htmlBody + m.body, /confirm|script\.google/i);
   assert.match(R.firstEmailMessage('<b>x</b>', 2).htmlBody, /&lt;b&gt;x&lt;\/b&gt;/, 'names are escaped');
 });
+
+test('email after every donation: first, again, or none (decision 42)', () => {
+  const p = { id: 'S001', email: 'a@da.org', firstEmailed: '' };
+  const on = R.parseFirstEmail(true);
+  assert.equal(R.emailKind(on, p, true), 'first');
+  assert.equal(R.emailKind(on, p, false), 'first');
+  assert.equal(R.emailKind(on, { ...p, firstEmailed: new Date() }, true), 'again');
+  assert.equal(R.emailKind(on, { ...p, firstEmailed: new Date() }, false), '', 'every-donation switch off');
+  assert.equal(R.emailKind(R.parseFirstEmail(false), { ...p, firstEmailed: new Date() }, true), '', 'not covered');
+  assert.equal(R.emailKind(R.parseFirstEmail('S002'), p, true), '', 'not on the test list');
+  assert.equal(R.emailKind(on, { ...p, email: '' }, true), '', 'no email');
+  const m = R.firstEmailMessage('Avery Testwell', 6, 'again');
+  assert.equal(m.subject, 'One Ton Can Drive: you logged 6 cans');
+  assert.match(m.body, /^You just logged 6 cans under the name Avery Testwell\./);
+  assert.match(m.htmlBody, /Thanks for your/);
+  assert.doesNotMatch(m.htmlBody, /Your first/);
+  assert.equal(R.firstEmailMessage('Avery Testwell', 6).subject, 'One Ton Can Drive: your first donation', 'first email unchanged');
+});

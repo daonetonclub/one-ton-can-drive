@@ -179,7 +179,7 @@ function submitDonation(personId, cansValue, requestId) {
           donors: after.advisory.donors, size: after.advisory.size }
       : null
   };
-  result.emailed = sendFirstEmail(person, check.cans, config);
+  result.emailed = sendDonationEmail(person, check.cans, config);
   if (requestKey) cache.put(requestKey, JSON.stringify(result), REQUEST_SECONDS);
   return result;
 }
@@ -187,8 +187,19 @@ function submitDonation(personId, cansValue, requestId) {
 // The one-time first-donation email. first_emailed is set under the lock
 // before sending, so two saves at the same moment can't send it twice. If
 // Gmail refuses, the cell is cleared again so the next donation tries again.
-function sendFirstEmail(person, cans, config) {
-  if (!shouldFirstEmail(config.firstEmail, person)) return false;
+function sendDonationEmail(person, cans, config) {
+  var kind = emailKind(config.firstEmail, person, config.emailEvery);
+  if (!kind) return false;
+  // Gmail's daily limit: when it's used up, skip quietly. The cans still
+  // count, and a first email stays owed, so it goes with their next donation.
+  try { if (MailApp.getRemainingDailyQuota() < 1) return false; } catch (e) { return false; }
+  if (kind === 'again') {
+    try {
+      var again = firstEmailMessage(person.name, cans, 'again');
+      MailApp.sendEmail({ to: person.email, subject: again.subject, body: again.body, htmlBody: again.htmlBody, name: 'One Ton Club' });
+      return true;
+    } catch (e) { return false; }
+  }
   var sheet = tab(TAB.roster);
   var cell = sheet.getRange(person.row, ROSTER_COLUMNS.indexOf('first_emailed') + 1);
   var lock = LockService.getScriptLock();
@@ -202,7 +213,7 @@ function sendFirstEmail(person, cans, config) {
     lock.releaseLock();
   }
   try {
-    var message = firstEmailMessage(person.name, cans);
+    var message = firstEmailMessage(person.name, cans, 'first');
     MailApp.sendEmail({ to: person.email, subject: message.subject, body: message.body, htmlBody: message.htmlBody, name: 'One Ton Club' });
     return true;
   } catch (e) {
@@ -249,7 +260,10 @@ function whyNoEmail(id) {
     lines.push('Has an email in the Roster: ' + (/@/.test(person.email) ? 'yes' : 'NO'));
     lines.push('first_emailed: ' + (person.firstEmailed === '' ? 'blank (an email can go)' :
       person.firstEmailed + ' (already emailed, so no more. Clear this cell to test again)'));
-    lines.push('Would the next donation send the email? ' + (shouldFirstEmail(config.firstEmail, person) ? 'YES' : 'NO'));
+    lines.push('Email after every donation (Config email_every_donation): ' + (config.emailEvery ? 'on' : 'off'));
+    var kind = emailKind(config.firstEmail, person, config.emailEvery);
+    lines.push('Would the next donation send an email? ' + (kind === 'first' ? 'YES, the first-donation email' :
+      kind === 'again' ? 'YES, the every-donation email' : 'NO'));
   }
   lines.push('Emails left today: ' + MailApp.getRemainingDailyQuota());
   Logger.log(lines.join('\n'));

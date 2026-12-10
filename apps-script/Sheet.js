@@ -78,6 +78,7 @@ function readConfig() {
     poundsPerCan: Number(config.pounds_per_can) || 1,
     fullNames: config.full_names === true || String(config.full_names).toUpperCase() === 'TRUE',
     firstEmail: parseFirstEmail(config.first_email),
+    emailEvery: config.email_every_donation === true || /^true$/i.test(String(config.email_every_donation || '').trim()),
     binLocations: String(config.bin_locations || ''),
     foodBank: String(config.food_bank || '').trim(),
     foodBankUrl: String(config.food_bank_url || '').trim(),

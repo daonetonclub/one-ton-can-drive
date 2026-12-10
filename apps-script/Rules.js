@@ -55,6 +55,16 @@ function shouldFirstEmail(setting, person) {
   return setting.all || setting.ids.indexOf(String(person.id).toUpperCase()) !== -1;
 }
 
+// Which email a donation gets (decision 42): 'first' for someone's first
+// donation, 'again' for later ones when Config email_every_donation is TRUE,
+// or '' for none. The first_email switch still decides who is covered.
+function emailKind(setting, person, every) {
+  if (!setting || !person || !/@/.test(String(person.email || ''))) return '';
+  if (!(setting.all || setting.ids.indexOf(String(person.id).toUpperCase()) !== -1)) return '';
+  if (shouldFirstEmail(setting, person)) return 'first';
+  return every ? 'again' : '';
+}
+
 // What the email says: only the name, the cans and who to contact. No button,
 // no link, nothing else (PLAN.md section 2). Don't add to it without the
 // technology office knowing.
@@ -66,7 +76,8 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-function firstEmailMessage(name, cans) {
+function firstEmailMessage(name, cans, kind) {
+  var again = kind === 'again';
   var count = cans + (cans === 1 ? ' can' : ' cans');
   var mailto = 'mailto:' + CLUB_EMAIL + '?subject=' + encodeURIComponent("That wasn't me") +
     '&body=' + encodeURIComponent('Name on the donation: ' + name + '\nCans: ' + cans + '\n');
@@ -87,8 +98,9 @@ function firstEmailMessage(name, cans) {
     'One Ton Can Drive</div>' +
     '<div style="padding:26px 24px 24px;color:#1B2A1F;font-size:16px;line-height:1.5;">' +
     '<p style="margin:0 0 14px;' + serif + 'font-size:28px;font-weight:600;letter-spacing:-0.5px;line-height:1.15;color:#2A4C31;">' +
-    'Your first <em style="color:#A07C22;font-weight:500;">donation</em></p>' +
-    '<p style="margin:0 0 22px;color:#35463A;">You\'ve logged <strong style="color:#1B2A1F;">' + count +
+    (again ? 'Thanks for your <em style="color:#A07C22;font-weight:500;">donation</em></p>'
+           : 'Your first <em style="color:#A07C22;font-weight:500;">donation</em></p>') +
+    '<p style="margin:0 0 22px;color:#35463A;">' + (again ? 'You just logged' : 'You\'ve logged') + ' <strong style="color:#1B2A1F;">' + count +
     '</strong> under the name <strong style="color:#1B2A1F;">' + n + '</strong>.</p>' +
     '<p style="margin:0 0 24px;"><a href="' + LEADERBOARD_URL + '" style="display:inline-block;background:#2A4C31;' +
     'border:1.5px solid #1B3320;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600;' + sans + '">' +
@@ -97,8 +109,8 @@ function firstEmailMessage(name, cans) {
     'Wasn\'t you? <a href="' + mailto + '" style="color:#A07C22;font-weight:600;">Email the One Ton Club</a> at ' + CLUB_EMAIL + '.</p>' +
     '</div></div></div>';
   return {
-    subject: 'One Ton Can Drive: your first donation',
-    body: "You've logged " + count + ' under the name ' + name + '.\n\n' +
+    subject: again ? 'One Ton Can Drive: you logged ' + count : 'One Ton Can Drive: your first donation',
+    body: (again ? 'You just logged ' : "You've logged ") + count + ' under the name ' + name + '.\n\n' +
       'See the leaderboard: ' + LEADERBOARD_URL + '\n\n' +
       "Wasn't you? Email the One Ton Club at " + CLUB_EMAIL + '.',
     htmlBody: html
@@ -156,6 +168,6 @@ function searchRoster(roster, query) {
 if (typeof module !== 'undefined') {
   module.exports = { checkCans: checkCans, checkOpen: checkOpen, flagReason: flagReason,
     codeOk: codeOk, searchRoster: searchRoster, rosterGroups: rosterGroups, rosterSlice: rosterSlice,
-    parseFirstEmail: parseFirstEmail, shouldFirstEmail: shouldFirstEmail, firstEmailMessage: firstEmailMessage,
+    parseFirstEmail: parseFirstEmail, shouldFirstEmail: shouldFirstEmail, emailKind: emailKind, firstEmailMessage: firstEmailMessage,
     MAX_CANS: MAX_CANS, FLAG_CANS: FLAG_CANS };
 }
