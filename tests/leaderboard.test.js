@@ -186,3 +186,31 @@ test('"There are N of us" counts students plus faculty and staff', () => {
   assert.equal(r.peopleCount, 4);
   assert.equal(r.perPerson, Math.ceil(config.goalLb / config.poundsPerCan / 4));
 });
+
+test("an advisor's cans count for their advisory and its grade, not in 'N of M have donated' (decision 44)", () => {
+  const people = [
+    { id: 'S1', name: 'A B', grade: 9, advisory: 'Maple', type: 'student' },
+    { id: 'S2', name: 'C D', grade: 9, advisory: 'Maple', type: 'student' },
+    { id: 'S3', name: 'E F', grade: 10, advisory: 'Oak', type: 'student' },
+    { id: 'F1', name: 'Pat Maple', grade: '', advisory: 'Maple', type: 'faculty' },
+    { id: 'F2', name: 'Sam Staff', grade: '', advisory: '', type: 'faculty' },
+    { id: 'F3', name: 'Lee Typo', grade: '', advisory: 'Mapel', type: 'faculty' },
+  ];
+  const d = (id, cans, source) => ({ personId: id, cans, source, day: '2027-01-20', timestamp: 1 });
+  const log = [d('S1', 4, 'student'), d('S3', 6, 'student'), d('F1', 5, 'faculty'), d('F2', 9, 'faculty'), d('F3', 7, 'faculty')];
+  const adv = S.standings(log, people, 'advisory', '', '', 'all');
+  const maple = adv.find(r => r.name === 'Maple');
+  assert.equal(maple.total, 9, 'Maple: 4 from a student plus 5 from its advisor');
+  assert.equal(maple.donors, 1, 'the advisor is not counted as a donor');
+  assert.equal(maple.size, 2);
+  assert.equal(adv.find(r => r.name === 'Oak').total, 6);
+  const grades = S.standings(log, people, 'grade', '', '', 'all');
+  assert.equal(grades.find(r => r.name === '9').total, 9);
+  assert.equal(grades.find(r => r.name === '10').total, 6);
+  assert.equal(S.standings(log, people, 'grade', '', '', '10').find(r => r.name === '9'), undefined, 'grade filter still applies');
+  assert.equal(S.standings(log, people, 'school', '', '', 'all').tonCans, 31, 'every can counted once in the ton');
+  const fac = S.standings(log, people, 'faculty', '', '', 'all');
+  assert.equal(fac.find(r => r.id === 'F1').total, 5, 'still on the faculty board');
+  assert.equal(fac.find(r => r.id === 'F1').advisory, '', 'faculty rows never look like students');
+  assert.equal(S.standings(log, people, 'student', '', '', 'all').length, 3, 'never on the student board');
+});

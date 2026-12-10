@@ -156,7 +156,7 @@ function rosterSlice(roster, grade, advisory) {
   return roster.filter(function (p) {
     return wantFaculty ? p.type === 'faculty'
       : p.type === 'student' && String(p.grade) === String(grade) && p.advisory === advisory;
-  }).map(function (p) { return { id: p.id, name: p.name, grade: p.grade, advisory: p.advisory }; })
+  }).map(function (p) { return { id: p.id, name: p.name, grade: p.grade, advisory: p.type === 'faculty' ? '' : p.advisory }; })
     .sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
 }
 
@@ -169,7 +169,7 @@ function searchRoster(roster, query) {
   return roster.filter(function (p) {
     return (p.type === 'student' || p.type === 'faculty') && p.name.toLowerCase().indexOf(q) !== -1;
   }).sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; }).slice(0, 10)
-    .map(function (p) { return { id: p.id, name: p.name, grade: p.grade, advisory: p.advisory, type: p.type }; });
+    .map(function (p) { return { id: p.id, name: p.name, grade: p.grade, advisory: p.type === 'faculty' ? '' : p.advisory, type: p.type }; });
 }
 
 if (typeof module !== 'undefined') {

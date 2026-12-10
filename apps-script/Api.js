@@ -100,7 +100,7 @@ function snapshot(donations, roster, person, config) {
   var board = standings(donations, roster, scope, config.startDay, config.endDay, 'all');
   var me = findRow(board, 'id', person.id);
   var advisory = null;
-  if (person.type === 'student') {
+  if (person.type === 'student' || person.advisory) {
     var advisories = standings(donations, roster, 'advisory', config.startDay, config.endDay, 'all');
     advisory = findRow(advisories, 'name', person.advisory);
   }

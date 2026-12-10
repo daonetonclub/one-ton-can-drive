@@ -37,8 +37,11 @@ function inWindow(d, startDay, endDay) {
 //   scope: "student", "faculty", "advisory", "grade" or "school"
 //   startDay / endDay: "YYYY-MM-DD", inclusive; empty means no limit
 //   filter: "all" or a grade list like "9,10"
-// Student, advisory and grade boards count student rows only. Faculty rows
-// only count on the faculty board. Pool rows count on no board.
+// Student boards count student rows only. Advisory and grade boards count
+// students plus the advisory's advisor (decision 44): a faculty row whose
+// Roster advisory names an advisory counts there and in that advisory's
+// grade, but never in "N of M have donated". Faculty rows always count on
+// the faculty board, and once in the ton. Pool rows count on no board.
 function standings(donations, roster, scope, startDay, endDay, filter) {
   var grades = parseFilter(filter);
   var counted = donations.filter(function (d) { return inWindow(d, startDay, endDay); });
@@ -65,18 +68,30 @@ function standings(donations, roster, scope, startDay, endDay, filter) {
 
   if (scope === 'student' || scope === 'faculty') {
     return assignRanks(sortByTotal(people.map(function (p) {
-      return { id: p.id, name: p.name, grade: p.grade, advisory: p.advisory, total: byPerson[p.id] };
+      return { id: p.id, name: p.name, grade: p.grade, advisory: p.type === 'faculty' ? '' : p.advisory, total: byPerson[p.id] };
     })));
   }
 
   var key = scope === 'advisory' ? 'advisory' : 'grade';
   var groups = {};
+  var gradeOf = {};
   people.forEach(function (p) {
     var k = String(p[key]);
     if (!groups[k]) groups[k] = { name: k, grade: p.grade, total: 0, donors: 0, size: 0 };
     groups[k].size += 1;
     groups[k].total += byPerson[p.id];
     if (byPerson[p.id] > 0) groups[k].donors += 1;
+    if (p.advisory) gradeOf[p.advisory] = p.grade;
+  });
+  var advisors = {};
+  roster.forEach(function (p) {
+    if (p.type === 'faculty' && p.advisory && gradeOf[p.advisory] !== undefined) advisors[p.id] = p.advisory;
+  });
+  counted.forEach(function (d) {
+    if (d.source !== 'faculty' || advisors[d.personId] === undefined) return;
+    var adv = advisors[d.personId];
+    var k = scope === 'advisory' ? adv : String(gradeOf[adv]);
+    if (groups[k]) groups[k].total += d.cans;
   });
   return assignRanks(sortByTotal(Object.keys(groups).map(function (k) { return groups[k]; })));
 }
@@ -281,7 +296,7 @@ function personReport(donations, roster, config, id) {
   var lb = function (cans) { return Math.round(cans * config.poundsPerCan); };
 
   var report = { ok: true, id: person.id, name: displayName(person.name, config.fullNames), type: person.type,
-                 grade: person.grade, advisory: person.advisory };
+                 grade: person.grade, advisory: person.type === 'faculty' ? '' : person.advisory };
   var main;
   if (person.type === 'faculty') {
     main = standings(donations, roster, 'faculty', start, end, 'all');

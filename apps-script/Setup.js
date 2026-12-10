@@ -243,6 +243,25 @@ function importFacultyEmails() {
   if (r.notSchool.length) console.log('Not a da.org address, check these: ' + r.notSchool.join(', '));
 }
 
+// Ben runs this from the editor after typing advisors' advisories into the
+// Roster (decision 44). Lists each advisor and whether the name matches a
+// student advisory exactly. A typo means their cans count only on the
+// faculty board.
+function checkAdvisors() {
+  var roster = readRoster();
+  var advisories = {};
+  roster.forEach(function (p) { if (p.type === 'student' && p.advisory) advisories[p.advisory] = true; });
+  var advisors = roster.filter(function (p) { return p.type === 'faculty' && p.advisory; });
+  var claimed = {};
+  advisors.forEach(function (p) {
+    var ok = advisories[p.advisory];
+    console.log((ok ? 'OK       ' : 'NO MATCH ') + p.name + ' -> "' + p.advisory + '"');
+    if (ok) claimed[p.advisory] = true;
+  });
+  var none = Object.keys(advisories).filter(function (a) { return !claimed[a]; }).sort();
+  console.log(advisors.length + ' advisors marked. Advisories with no advisor marked: ' + (none.length ? none.join(', ') : 'none'));
+}
+
 function makeTab(ss, name, columns) {
   var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sheet.getLastRow() === 0) {
