@@ -19,7 +19,7 @@ One row per person who can donate.
 | `id` | A code that never changes: `S001`... for students, `F001`... for faculty and staff. Students never see it. |
 | `name` | First and last name, as shown on the site. |
 | `grade` | Bare number: 9, 10, 11 or 12. Blank for faculty. |
-| `advisory` | Advisor's last name, spelled exactly the same everywhere. Blank for faculty. |
+| `advisory` | Advisor's last name, spelled exactly the same everywhere. For faculty: the advisory they advise (filled by `markAdvisors`, decision 44), or blank. |
 | `email` | School email. Never leaves the Sheet. |
 | `type` | `student` or `faculty`. |
 | `first_emailed` | Date the one-time first-donation email was sent. Blank means not yet emailed. |
@@ -58,6 +58,7 @@ Settings changed without touching code.
 | Milestones | 500, 1,000, 1,500, 2,000 |
 | Pounds per can | 1 (correct after the food bank weighs the first pickup) |
 | Full names | `full_names`: **Off** (decisions 35 and 38), so the public boards show "Ben M.". The technology office asked to keep the last initial, because some families have special privacy requirements with the school. The name picker on the donation page shows full names, behind the club code. |
+| Email after every donation | `email_every_donation`: TRUE sends a short "You just logged N cans" email after every donation after the first (decision 42). Covered people only (`first_email`). |
 | First-donation email | `first_email`: TRUE (everyone), FALSE or blank (no one), or a list of ids such as `F007, S123` to test with only those people (decision 34). Now set to test ids only. |
 | Bin locations | `bin_locations`: one bin per line in the cell (Ctrl+Enter / Cmd+Enter), detail after a dash. Now: STEM and Humanities Building, Learning Commons, Kirby Gym, with two boxes side by side at each. Shown on How it works. |
 | Most wanted cans | `wanted_cans`: one line per item, shown on How it works as "Most wanted cans" with 🥫. Lines starting with No, Please skip, Skip, Don't or Do not get 🚫 instead. Now TABLE's list (December 2026): tuna or chicken, vegetables, beans and tomato sauce, all low or no sodium, and fruit with no added sugar, plus "No glass jars" and a "Please skip" line. |
@@ -133,6 +134,8 @@ Public and read-only. Works on a phone and a laptop. Every number is computed fr
 - **Pace line:** "[X] lb a day from here reaches [goal] by [end date]. Yesterday the school brought in [Y]." Turns amber when yesterday fell short. Follows the Config end date.
 - **"Everyone brings five":** "There are [student count] of us. If everyone brings 5, we hit the ton." Computed from roster size and goal, never typed in. Counts students plus faculty and staff, since both count toward the ton (Ben, 10 December): "There are 549 of us. If everyone brings 4".
 - **Disclosure line** under the tracker: how much of the total came from faculty (and from the money pool, if any pool rows ever count).
+- **Advisors (decision 44):** an advisor's cans count on the faculty board, their advisory and that advisory's grade, and once in the ton. They never change "N of M have donated" and never appear on the student boards.
+- **Big donations (decision 43):** 25 cans or more count nowhere until an organizer ticks `reviewed` in the Donations tab (up to 5 minutes to show after ticking). The donor is told "They'll count on the leaderboard once the club checks them."
 - **Only donors:** the reply lists only people who have logged cans (decision 35). Nobody with nothing logged appears on any public board.
 - **Boards:** Grades, Advisories (with "7 of 12 have donated"), Top students (top 10), Faculty (separate; faculty never count on student, advisory or grade boards). If people are tied for 10th, everyone tied is shown, so the list can run past 10. Tapping a grade opens its advisories; tapping an advisory opens its students. The back link remembers the route.
 - **Contest boards:** one per running contest, from the Contests tab.
@@ -215,6 +218,8 @@ In the order in section 4. Each extra was built, tested and checked by Ben befor
 ## What changed
 
 Newest first. Every change to this plan gets a dated line here, saying what changed and why.
+
+- **10 December 2026, from the club meeting (decisions 42 to 44).** The club tested the site; it worked and emails arrived in inboxes, not junk. Changes they asked for: an email after every donation (Config `email_every_donation`; skipped quietly at Gmail's daily limit), big donations (25+) wait for `reviewed`, and advisors' cans count for their advisory and its grade (`markAdvisors` marked all 40 advisors). Club plans, not on the site: prizes from local businesses (gift cards), the Parents Association and the school store, maybe a prom ticket; a push the week before launch, a whole-school morning meeting announcement, graphics and flyers after winter break; whole-school contests first, more individual ones later (Contests tab).
 
 - **10 December 2026 (evening).** The done screen says "You're already on the leaderboard" and "Your place". "There are N of us" now counts faculty and staff too.
 - **10 December 2026 (later).** Logging cans needs a scan at a bin every visit, so people can't log from home (decision 41). Before this, a phone that had scanned once could log again from anywhere.
